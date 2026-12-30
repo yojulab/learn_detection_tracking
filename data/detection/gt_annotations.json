@@ -1,0 +1,254 @@
+{
+  "num_scenes": 8,
+  "image_size": 64,
+  "scenes": [
+    {
+      "scene_id": 0,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            5,
+            5,
+            23,
+            23
+          ]
+        },
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            31,
+            7,
+            53,
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 1,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            5,
+            6,
+            23,
+            24
+          ]
+        },
+        {
+          "class_id": 2,
+          "class_name": "connector",
+          "bbox_xyxy": [
+            33,
+            8,
+            55,
+            28
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            16,
+            35,
+            42,
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 2,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 2,
+          "class_name": "connector",
+          "bbox_xyxy": [
+            6,
+            8,
+            24,
+            26
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            30,
+            10,
+            52,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 3,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            8,
+            6,
+            26,
+            24
+          ]
+        },
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            32,
+            10,
+            54,
+            30
+          ]
+        },
+        {
+          "class_id": 2,
+          "class_name": "connector",
+          "bbox_xyxy": [
+            14,
+            36,
+            40,
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 4,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            5,
+            6,
+            23,
+            24
+          ]
+        },
+        {
+          "class_id": 2,
+          "class_name": "connector",
+          "bbox_xyxy": [
+            33,
+            8,
+            55,
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 5,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 2,
+          "class_name": "connector",
+          "bbox_xyxy": [
+            8,
+            5,
+            26,
+            23
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            31,
+            9,
+            53,
+            29
+          ]
+        },
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            14,
+            37,
+            40,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 6,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            5,
+            4,
+            23,
+            22
+          ]
+        },
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            34,
+            6,
+            56,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": 7,
+      "size": 64,
+      "objects": [
+        {
+          "class_id": 1,
+          "class_name": "bolt",
+          "bbox_xyxy": [
+            5,
+            8,
+            23,
+            26
+          ]
+        },
+        {
+          "class_id": 2,
+          "class_name": "connector",
+          "bbox_xyxy": [
+            31,
+            7,
+            53,
+            27
+          ]
+        },
+        {
+          "class_id": 0,
+          "class_name": "bracket",
+          "bbox_xyxy": [
+            13,
+            38,
+            39,
+            58
+          ]
+        }
+      ]
+    }
+  ]
+}

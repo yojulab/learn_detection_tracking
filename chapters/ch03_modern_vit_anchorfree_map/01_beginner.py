@@ -1,16 +1,26 @@
-"""ch03 Beginner: ViT patch embedding + [CLS] token forward and CLIP cosine scoring."""
+"""ch03 Beginner: ViT patch embedding + [CLS] token forward on real scene image & CLIP cosine scoring."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_industrial_parts_scenes
 
 
 def run_beginner() -> dict:
     seed_everything(42)
     rng = np.random.default_rng(42)
-    img = rng.normal(0.0, 1.0, size=(16, 16, 3))
+    images, _, _ = load_industrial_parts_scenes()
+    # Crop/downsample 64x64 scene to 16x16 for minimal 4x4 patch ViT
+    img = images[0][::4, ::4, :]
     p = 4
     patches = img.reshape(4, p, 4, p, 3).transpose(0, 2, 1, 3, 4).reshape(16, p * p * 3)
     proj = rng.normal(0.0, 0.1, size=(p * p * 3, 24))

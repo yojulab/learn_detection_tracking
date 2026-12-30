@@ -1,10 +1,18 @@
-"""ch01 Beginner: Frozen backbone feature extractor with linear probing."""
+"""ch01 Beginner: Frozen backbone feature extractor with linear probing on real NPZ data."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_pretrained_backbone_feats
 
 
 def _softmax(z: np.ndarray) -> np.ndarray:
@@ -14,29 +22,26 @@ def _softmax(z: np.ndarray) -> np.ndarray:
 
 def run_beginner() -> dict:
     seed_everything(42)
-    rng = np.random.default_rng(42)
-    n_classes = 3
-    centers = np.array([[2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 2.0]])
-    y = rng.integers(0, n_classes, size=90)
-    x = centers[y] + rng.normal(0.0, 0.6, size=(90, 3))
+    bundle = load_pretrained_backbone_feats()
+    feats = bundle["layer_top"].astype(np.float64)
+    y = bundle["labels"].astype(np.int64)
+    n_classes = int(y.max()) + 1
 
-    # Frozen pretrained projection (random orthogonal-like embedding)
-    backbone_w = rng.normal(0.0, 0.8, size=(3, 8))
-    feats = np.maximum(0.0, x @ backbone_w)
-
-    # Linear probe head training
-    head_w = np.zeros((8, n_classes))
+    # Linear probe head training on frozen pretrained top features
+    head_w = np.zeros((feats.shape[1], n_classes))
     y_oh = np.eye(n_classes)[y]
-    for _ in range(120):
+    for _ in range(150):
         probs = _softmax(feats @ head_w)
-        grad = feats.T @ (probs - y_oh) / len(x)
+        grad = feats.T @ (probs - y_oh) / len(feats)
         head_w -= 0.5 * grad
 
     preds = np.argmax(_softmax(feats @ head_w), axis=1)
     acc = float((preds == y).mean())
     return {
         "mode": "beginner",
-        "feature_dim": feats.shape[1],
+        "num_samples": int(len(y)),
+        "feature_dim": int(feats.shape[1]),
+        "class_counts": [int((y == c).sum()) for c in range(n_classes)],
         "probe_accuracy": round(acc, 4),
     }
 

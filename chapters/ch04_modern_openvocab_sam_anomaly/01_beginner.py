@@ -1,16 +1,25 @@
-"""ch04 Beginner: Open-vocab region-text dot product & simple anomaly distance score."""
+"""ch04 Beginner: Open-vocab region-text dot product & wafer anomaly score on real NPZ."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_wafer_patches
 
 
 def run_beginner() -> dict:
     seed_everything(42)
     rng = np.random.default_rng(42)
-    # 4 region embeddings vs 2 text prompts
+    wafer = load_wafer_patches()
+
     regions = rng.normal(0.0, 0.3, size=(4, 16))
     prompts = rng.normal(0.0, 0.3, size=(2, 16))
     regions[1] = prompts[0] + rng.normal(0.0, 0.05, size=16)
@@ -19,10 +28,9 @@ def run_beginner() -> dict:
     p_u = prompts / np.maximum(np.linalg.norm(prompts, axis=1, keepdims=True), 1e-8)
     scores = r_u @ p_u.T
 
-    # Simple PatchCore-style min-distance anomaly score
-    memory_bank = rng.normal(0.0, 0.2, size=(20, 8))
-    normal_patch = rng.normal(0.0, 0.2, size=(8,))
-    defect_patch = np.full((8,), 1.5)
+    memory_bank = wafer["normal_bank"]
+    normal_patch = wafer["test_normal"][0]
+    defect_patch = wafer["test_defect"][0]
     score_norm = float(np.min(np.linalg.norm(memory_bank - normal_patch, axis=1)))
     score_def = float(np.min(np.linalg.norm(memory_bank - defect_patch, axis=1)))
 

@@ -58,3 +58,14 @@ flowchart LR
 | `ch02` | [ch02_classic_detection_unet_gradcam](./chapters/ch02_classic_detection_unet_gradcam/README.md) | 앵커 탐지/Soft-NMS, U-Net 분할 및 Grad-CAM 오류 분석 |
 | `ch03` | [ch03_modern_vit_anchorfree_map](./chapters/ch03_modern_vit_anchorfree_map/README.md) | Vision Transformer(ViT), FPN/Center-ness 및 COCO mAP 평가 |
 | `ch04` | [ch04_modern_openvocab_sam_anomaly](./chapters/ch04_modern_openvocab_sam_anomaly/README.md) | Open-Vocabulary 탐지, SAM 프롬프트 디코딩 및 PatchCore 이상탐지 |
+
+<!-- PART-DOCKER-GUIDE:START -->
+> **파트 공통 Docker 안내 (`part2_dl_app`)**: 상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
+
+```bash
+# PART2 공통 컨테이너 (part2_dl_app)가 이미 실행 중이면 재빌드 없이 clone으로 추가
+cd learn_computervision/dockers   # 또는 현재 저장소 dockers/
+./run.sh clone learn_vision_recognition
+./run.sh test learn_vision_recognition
+```
+<!-- PART-DOCKER-GUIDE:END -->

@@ -1,0 +1,18 @@
+# Book 3 공통 모듈 (`shared/`)
+
+탐지·추적 챕터 전반에서 재사용하는 경로/시드 설정, 시각화, 지표/트래커 수학 코어, 오프라인 모델 허브입니다.
+
+```mermaid
+flowchart LR
+    CH["chapters/ch0X"] --> CFG["config.py"]
+    CH --> DRW["draw_utils.py"]
+    CH --> MET["metrics_core.py"]
+    CH --> HUB["model_hub.py"]
+```
+
+| 모듈 | 주요 심볼 | 역할 |
+| :--- | :--- | :--- |
+| [config.py](config.py) | `DUMMY_DIR`, `OUTPUT_DIR`, `get_device`, `get_mlflow_sqlite_uri`, `ensure_dummy_data` | 경로/MLflow SQLite/더미 데이터 자동 보장 |
+| [draw_utils.py](draw_utils.py) | `draw_detection_boxes`, `draw_tracks_and_trajectories`, `draw_polygon_zone`, `draw_line_zone` | 박스·ID·궤적·ROI 시각화 헬퍼 |
+| [metrics_core.py](metrics_core.py) | `compute_iou_xyxy`, `nms_numpy`, `evaluate_map50`, `MinimalSORT`, `MinimalByteTrack` | 순수 NumPy/SciPy 지표 및 트래커 코어 |
+| [model_hub.py](model_hub.py) | `load_torchvision_or_timm_backbone`, `build_hf_classification_pipeline`, `load_yolo_model` | 오프라인 안전 경량 모델 로더 |

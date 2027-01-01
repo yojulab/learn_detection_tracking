@@ -1,0 +1,173 @@
+"""Book 3 (learn_detection_tracking) Definition of Done (DoD) 자동 검증 테스트."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from shared.metrics_core import (
+    MinimalByteTrack,
+    MinimalSORT,
+    compute_iou_xyxy,
+    compute_pr_ap,
+    evaluate_map50,
+    nms_numpy,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CHAPTERS_DIR = REPO_ROOT / "chapters"
+DOCS_DIR = REPO_ROOT / "docs"
+LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+MERMAID_BLOCK_RE = re.compile(r"```mermaid\s*(.*?)```", re.DOTALL)
+
+
+def test_ch03_iou_nms_ap_map50_math() -> None:
+    """Ch.3 핵심 평가 항목(IoU, NMS, PR/AP, mAP@50) 수동 계산 로직을 단위 테스트합니다."""
+    assert abs(compute_iou_xyxy([0, 0, 10, 10], [0, 0, 10, 10]) - 1.0) < 1e-6
+    assert abs(compute_iou_xyxy([0, 0, 10, 10], [20, 20, 30, 30]) - 0.0) < 1e-6
+    assert abs(compute_iou_xyxy([0, 0, 10, 10], [5, 0, 15, 10]) - (50.0 / 150.0)) < 1e-6
+
+    boxes = np.array([[0, 0, 10, 10], [1, 1, 11, 11], [50, 50, 60, 60]])
+    scores = np.array([0.9, 0.75, 0.8])
+    keep = nms_numpy(boxes, scores, iou_threshold=0.5)
+    assert keep == [0, 2]
+
+    prec, rec, ap = compute_pr_ap([1, 0, 1], [0.9, 0.7, 0.5], num_gt=2)
+    assert len(prec) == 3 and len(rec) == 3
+    assert 0.8 <= ap <= 1.0
+
+    targets = [
+        {"image_id": "a", "category_id": 0, "bbox": [0, 0, 10, 10]},
+        {"image_id": "a", "category_id": 1, "bbox": [20, 20, 30, 30]},
+    ]
+    preds = [
+        {"image_id": "a", "category_id": 0, "bbox": [0, 0, 10, 10], "score": 0.95},
+        {"image_id": "a", "category_id": 1, "bbox": [20, 20, 30, 30], "score": 0.90},
+    ]
+    res = evaluate_map50(preds, targets, iou_threshold=0.5)
+    assert res["map50"] == 1.0
+
+    # SORT vs ByteTrack 기본 동작 확인
+    sort_trk = MinimalSORT()
+    bt_trk = MinimalByteTrack()
+    dets = np.array([[10, 10, 40, 40]])
+    assert len(sort_trk.update(dets, np.array([0.9]))) == 1
+    assert len(bt_trk.update(dets, np.array([0.9]))) == 1
+
+
+def test_l1_intro_notebooks_one_to_one() -> None:
+    """모든 L1_intro/*.py에 대응하는 .ipynb가 1:1 존재하고 L2/L3에는 .ipynb가 없어야 합니다."""
+    l1_scripts = sorted(CHAPTERS_DIR.glob("ch*/L1_intro/*.py"))
+    assert len(l1_scripts) == 20, f"Expected 20 L1_intro scripts, found {len(l1_scripts)}"
+    for py_path in l1_scripts:
+        assert py_path.with_suffix(".ipynb").exists(), f"Missing Jupytext notebook: {py_path}"
+
+    for level in ("L2_practice", "L3_advanced"):
+        unexpected = list(CHAPTERS_DIR.glob(f"ch*/{level}/*.ipynb"))
+        assert not unexpected, f"Unexpected notebooks inside {level}: {unexpected}"
+
+
+def test_all_chapter_and_subchapter_readmes_have_diagrams_and_tables() -> None:
+    """허브·모든 챕터·모든 하위 챕터 README가 Mermaid 다이어그램과 표를 포함하는지 검증합니다."""
+    required_readmes = [
+        REPO_ROOT / "README.md",
+        CHAPTERS_DIR / "README.md",
+        DOCS_DIR / "README.md",
+        REPO_ROOT / "shared" / "README.md",
+        REPO_ROOT / "data" / "README.md",
+        REPO_ROOT / "etc" / "README.md",
+    ]
+    for ch_dir in sorted(CHAPTERS_DIR.glob("ch*")):
+        if not ch_dir.is_dir():
+            continue
+        required_readmes.append(ch_dir / "README.md")
+        for sub_dir in sorted(ch_dir.iterdir()):
+            if sub_dir.is_dir() and sub_dir.name.startswith("L"):
+                required_readmes.append(sub_dir / "README.md")
+
+    errors: list[str] = []
+    for path in required_readmes:
+        if not path.exists():
+            errors.append(f"MISSING: {path.relative_to(REPO_ROOT)}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        blocks = MERMAID_BLOCK_RE.findall(text)
+        if not blocks:
+            errors.append(f"NO MERMAID: {path.relative_to(REPO_ROOT)}")
+        for blk in blocks:
+            if "<br" in blk.lower() or "<b>" in blk.lower():
+                errors.append(f"HTML IN MERMAID: {path.relative_to(REPO_ROOT)}")
+        if "| :---" not in text and "| :---:" not in text and "|---" not in text:
+            errors.append(f"NO TABLE: {path.relative_to(REPO_ROOT)}")
+
+    assert not errors, "README diagram/table check failed:\n" + "\n".join(errors)
+
+
+def test_docs_and_readme_no_broken_relative_links() -> None:
+    """핵심 Markdown 문서 내 깨진 내부 상대 경로 링크가 0건인지 검증합니다."""
+    md_files = [
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "data" / "README.md",
+        REPO_ROOT / "etc" / "README.md",
+        REPO_ROOT / "shared" / "README.md",
+        *sorted(DOCS_DIR.glob("*.md")),
+        *sorted(CHAPTERS_DIR.rglob("*.md")),
+    ]
+    md_files = [p for p in md_files if p.exists()]
+    broken: list[str] = []
+    for md_path in md_files:
+        text = md_path.read_text(encoding="utf-8")
+        for match in LINK_RE.finditer(text):
+            target = match.group(1).strip()
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target_no_anchor = target.split("#", 1)[0]
+            if not target_no_anchor:
+                continue
+            if not (md_path.parent / target_no_anchor).resolve().exists():
+                broken.append(f"{md_path.relative_to(REPO_ROOT)} -> {target}")
+
+    assert not broken, "Broken relative links found:\n" + "\n".join(broken)
+
+
+def test_smoke_ch01_to_ch07_headless() -> None:
+    """generate_dummy_video 생성 후 Ch.1~Ch.4 대표 및 Ch.5~Ch.7 전체 스크립트를 헤드리스 검증합니다."""
+    gen = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "data" / "generate_dummy_video.py")],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert gen.returncode == 0, f"generate_dummy_video failed:\n{gen.stderr}"
+
+    ch1_4_smoke = [
+        "chapters/ch01_vision_arch_hf/L1_intro/01_cnn_vit_overview.py",
+        "chapters/ch01_vision_arch_hf/L1_intro/02_hf_image_classification.py",
+        "chapters/ch01_vision_arch_hf/L1_intro/03_hf_object_detection.py",
+        "chapters/ch01_vision_arch_hf/L2_practice/timm_backbone_benchmark.py",
+        "chapters/ch02_transfer_finetuning/L1_intro/01_feature_extraction.py",
+        "chapters/ch02_transfer_finetuning/L2_practice/discriminative_lr_trainer.py",
+        "chapters/ch03_detection_metrics/L2_practice/map50_evaluator.py",
+        "chapters/ch04_yolo_custom_seg/L1_intro/01_yolo_inference_basic.py",
+        "chapters/ch04_yolo_custom_seg/L1_intro/02_yolo_dataset_yaml.py",
+        "chapters/ch04_yolo_custom_seg/L2_practice/yolo_dataset_sanity_checker.py",
+    ]
+    ch5_7_all = sorted(
+        str(p.relative_to(REPO_ROOT))
+        for ch in ("ch05_video_detection_mot", "ch06_kalman_sort_bytetrack", "ch07_spatial_counting_app")
+        for p in (CHAPTERS_DIR / ch).glob("L*/*.py")
+    )
+    for rel in [*ch1_4_smoke, *ch5_7_all]:
+        proc = subprocess.run(
+            [sys.executable, str(REPO_ROOT / rel)],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        assert proc.returncode == 0, f"Smoke failed: {rel}\nSTDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"

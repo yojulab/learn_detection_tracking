@@ -1,0 +1,27 @@
+# Chapter 06 — L3_advanced (심화)
+
+Ultralytics 호환 BoT-SORT YAML 설정 생성, 카메라 전역 이동 보정(GMC, 위상 상관 기반) 시연, HSV 히스토그램 기반 Re-ID 코사인 유사도 검증, 그리고 MOTChallenge 포맷 TXT 로그 출력을 다룹니다.
+
+## BoT-SORT 개념 파이프라인
+
+```mermaid
+flowchart LR
+    V["logistics_mot.mp4"] --> GMC["GMC (cv2.phaseCorrelate)"]
+    V --> TRK["MinimalByteTrack + Re-ID Gallery"]
+    GMC --> LOG["botsort_mot_log.txt"]
+    TRK --> LOG
+```
+
+## 스크립트 및 산출물
+
+| 항목 | 경로 | 설명 |
+| :--- | :--- | :--- |
+| 실행 스크립트 | [botsort_reid_tracker.py](./botsort_reid_tracker.py) | YAML 생성·파싱 + GMC + HSV Re-ID + MOT 로그 생성 |
+| YAML 설정 | `output/ch06/botsort_custom.yaml` | `gmc_method`, `with_reid`, `track_buffer` 등 설정 |
+| MOT 로그 | `output/ch06/botsort_mot_log.txt` | `frame,id,x,y,w,h,conf,-1,-1,-1` 형식 |
+
+## 실행 방법
+
+```bash
+python3 chapters/ch06_kalman_sort_bytetrack/L3_advanced/botsort_reid_tracker.py
+```

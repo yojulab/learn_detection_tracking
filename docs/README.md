@@ -1,0 +1,19 @@
+# Book 3 교안 허브 (`docs/`)
+
+평가 대비 핵심 항목(Freeze/Unfreeze, IoU, NMS, Precision-Recall, mAP@50)과 최신 MOT 트래킹 이론을 정리한 교안 모음입니다.
+
+```mermaid
+flowchart LR
+    D1["Ch01-02 아키텍처·전이"] --> D2["Ch03-04 탐지·YOLO"]
+    D2 --> D3["Ch05-07 MOT·공간관제"]
+```
+
+| 문서 | 대상 챕터 | 주요 내용 |
+| :--- | :--- | :--- |
+| [ch01_vision_arch_hf.md](ch01_vision_arch_hf.md) | Ch.1 | CNN vs ViT, Hugging Face Pipeline, `timm` 백본 |
+| [ch02_transfer_finetuning.md](ch02_transfer_finetuning.md) | Ch.2 | Feature Extraction, Unfreeze, 차등 학습률 |
+| [ch03_detection_metrics.md](ch03_detection_metrics.md) | Ch.3 | IoU, NMS, Precision-Recall, AP, mAP@50 |
+| [ch04_yolo_custom_seg.md](ch04_yolo_custom_seg.md) | Ch.4 | YOLO 커스텀 학습, MLflow, YOLO-Seg/RT-DETR |
+| [ch05_video_detection_mot.md](ch05_video_detection_mot.md) | Ch.5 | 동영상 프레임 탐지, 임계값 트레이드오프 |
+| [ch06_kalman_sort_bytetrack.md](ch06_kalman_sort_bytetrack.md) | Ch.6 | 칼만 필터, 헝가리안 매칭, SORT/ByteTrack/BoT-SORT |
+| [ch07_spatial_counting_app.md](ch07_spatial_counting_app.md) | Ch.7 | 궤적, ROI 침입, 카운팅 라인, Supervision 관제 |

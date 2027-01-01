@@ -1,19 +1,17 @@
-# Dataset Assets (`learn_vision_recognition`)
+# Book 3 더미 영상·데이터 가이드 (`data/`)
 
-모든 실습 데이터는 100% 오프라인·결정론적(`seed=42`)으로 생성되어 저장소에 커밋되어 있습니다.
+외부 영상이나 대용량 데이터셋 없이 Ch.3~Ch.7을 즉시 검증할 수 있도록 `generate_dummy_video.py`가 합성 자산을 생성합니다.
 
-## 파일 목록 및 구조
-
-| 경로 | 포맷 | 형상 / 규모 | 사용 챕터 | 설명 |
-| --- | --- | --- | --- | --- |
-| `features/pretrained_backbone_feats.npz` | NPZ | `raw_inputs: (180, 8)`, `layer_mid: (180, 16)`, `layer_top: (180, 12)`, `labels: (180,)` | `ch01` | 다층 사전학습 특징과 불균형 3클래스(100/55/25) 라벨 |
-| `detection/industrial_parts_scenes.npz` | NPZ | `images: (8, 64, 64, 3)`, `masks: (8, 64, 64)` | `ch02`, `ch03` | 64×64 RGB 산업 부품 8장 및 픽셀 분할 마스크 |
-| `detection/gt_annotations.json` | JSON | 8개 씬 × `bbox_xyxy`, `class_id`, `class_name` | `ch02`, `ch03` | 객체 탐지 정답 바운딩 박스 어노테이션 |
-| `anomaly/wafer_patches.npz` | NPZ | `normal_bank: (100, 16)`, `test_normal: (24, 16)`, `test_defect: (24, 16)` | `ch04` | PatchCore 정상 메모리 뱅크 및 정상/결함 테스트 패치 |
-| `outputs/` | *(gitignored)* | 런타임 산출물 | 전체 | `ch01_transfer_report.json`, `ch02_gradcam_unet.png`, `ch03_vit_map.json`, `ch04_patchcore_sam.png` |
-
-## 재생성 명령
-
-```bash
-python -m shared.lecture_data
+```mermaid
+flowchart LR
+    GEN["generate_dummy_video.py"] --> V1["logistics_mot.mp4 / cam2"]
+    GEN --> JSON["frame_detections / gt_eval JSON"]
+    GEN --> YOLO["yolo_mini_dataset / seg"]
 ```
+
+| 산출물 | 용도 | 생성 스크립트 |
+| :--- | :--- | :--- |
+| `generated/logistics_mot.mp4` | MOT 탐지·가림 추적·구역 침입 실습 | [generate_dummy_video.py](generate_dummy_video.py) |
+| `generated/logistics_cam2.mp4` | 다중 스트림 동시 관제 실습 | [generate_dummy_video.py](generate_dummy_video.py) |
+| `generated/frame_detections.json` | SORT vs ByteTrack 결정론적 비교 | [generate_dummy_video.py](generate_dummy_video.py) |
+| `generated/yolo_mini_dataset/` | YOLO 1-epoch 최소 학습 검증 | [generate_dummy_video.py](generate_dummy_video.py) |

@@ -1,0 +1,54 @@
+# %% [markdown]
+# # Ch02.L1-02 Layer Unfreezing (점진적 계층 해제)
+# ResNet-18의 상위 블록(`layer4`)과 분류 헤드(`fc`)를 단계적으로 해제하면서
+# 학습 가능한 파라미터 비율과 기울기 전파 범위를 비교합니다.
+
+# %%
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import torch.nn as nn
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.config import set_seed
+from shared.model_hub import load_torchvision_or_timm_backbone
+
+
+# %%
+def apply_unfreeze_stage(model: nn.Module, unfrozen_prefixes: tuple[str, ...]) -> tuple[int, int]:
+    """지정된 접두사 레이어만 학습 가능하게 설정하고 (전체, 학습가능) 파라미터 수를 반환합니다."""
+    for name, param in model.named_parameters():
+        param.requires_grad = any(name.startswith(prefix) for prefix in unfrozen_prefixes)
+    total = sum(p.numel() for p in model.parameters())
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return total, trainable
+
+
+def main() -> None:
+    set_seed(42)
+    model = load_torchvision_or_timm_backbone("resnet18", pretrained=False, num_classes=4)
+
+    stages = [
+        ("Stage 1: head only", ("fc.",)),
+        ("Stage 2: layer4 + head", ("layer4.", "fc.")),
+        ("Stage 3: layer3 + layer4 + head", ("layer3.", "layer4.", "fc.")),
+        ("Stage 4: full fine-tuning", ("",)),
+    ]
+
+    print("[Ch02-02] 점진적 Unfreezing 단계별 학습 가능 파라미터 비교:")
+    print("-" * 68)
+    print(f"{'Stage':<34} {'Trainable':>12} {'Ratio (%)':>12}")
+    print("-" * 68)
+    for label, prefixes in stages:
+        total, trainable = apply_unfreeze_stage(model, prefixes)
+        print(f"{label:<34} {trainable:>12,} {trainable / total * 100:>11.2f}%")
+
+
+# %%
+if __name__ == "__main__":
+    main()

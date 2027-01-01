@@ -1,0 +1,42 @@
+# %% [markdown]
+# # Ch03.L1-01 IoU(Intersection over Union) 계산
+# 두 바운딩박스의 겹침 정도를 계산하는 IoU 수식과 벡터화된 IoU 행렬 계산을 확인합니다.
+
+# %%
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.metrics_core import compute_iou_matrix, compute_iou_xyxy
+
+
+# %%
+def main() -> None:
+    pairs = [
+        ("완전 일치", [0, 0, 10, 10], [0, 0, 10, 10]),
+        ("절반 중첩", [0, 0, 10, 10], [5, 0, 15, 10]),
+        ("완전 분리", [0, 0, 10, 10], [20, 20, 30, 30]),
+        ("내부 포함", [0, 0, 20, 20], [5, 5, 15, 15]),
+    ]
+    print("[Ch03-01] 쌍별 IoU 계산:")
+    for label, box_a, box_b in pairs:
+        iou = compute_iou_xyxy(box_a, box_b)
+        print(f"  {label:<10} A={box_a} B={box_b} -> IoU={iou:.4f}")
+
+    boxes_a = np.array([[0, 0, 10, 10], [20, 20, 40, 40]])
+    boxes_b = np.array([[5, 0, 15, 10], [22, 22, 38, 38], [60, 60, 80, 80]])
+    mat = compute_iou_matrix(boxes_a, boxes_b)
+    print("\n[Ch03-01] 벡터화 IoU 행렬 shape=", mat.shape)
+    print(np.round(mat, 4))
+
+
+# %%
+if __name__ == "__main__":
+    main()

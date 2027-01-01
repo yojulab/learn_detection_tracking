@@ -1,6 +1,29 @@
-**/*DS_Store
-**/.ipynb_checkpoints
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
 .pytest_cache/
-data/outputs/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Runtime outputs & generated data/models
+output/
+outputs/
+data/generated/
+mlruns/
+runs/
+*.mp4
+*.avi
+*.pt
+*.pth
+*.onnx
+*.db
+
+# Environment & OS
+.env
+.venv/
+venv/
+.DS_Store
+._*
+Thumbs.db

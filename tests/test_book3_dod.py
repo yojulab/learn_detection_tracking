@@ -152,6 +152,7 @@ def test_smoke_ch01_to_ch07_headless() -> None:
         "chapters/ch01_vision_arch_hf/L2_practice/timm_backbone_benchmark.py",
         "chapters/ch02_transfer_finetuning/L1_intro/01_feature_extraction.py",
         "chapters/ch02_transfer_finetuning/L2_practice/discriminative_lr_trainer.py",
+        "chapters/ch03_detection_metrics/L1_intro/02_nms_algorithm.py",
         "chapters/ch03_detection_metrics/L2_practice/map50_evaluator.py",
         "chapters/ch04_yolo_custom_seg/L1_intro/01_yolo_inference_basic.py",
         "chapters/ch04_yolo_custom_seg/L1_intro/02_yolo_dataset_yaml.py",

@@ -44,14 +44,14 @@ def draw_detection_boxes(
     canvas = frame_bgr.copy()
     for i, box in enumerate(boxes_xyxy):
         x1, y1, x2, y2 = [int(round(v)) for v in box]
-        cid = class_ids[i] if class_ids and i < len(class_ids) else i
+        cid = class_ids[i] if class_ids is not None and i < len(class_ids) else i
         color = _color_for_id(cid)
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, thickness)
         parts: list[str] = []
-        if labels and i < len(labels):
+        if labels is not None and i < len(labels):
             parts.append(str(labels[i]))
-        if scores and i < len(scores):
-            parts.append(f"{scores[i]:.2f}")
+        if scores is not None and i < len(scores):
+            parts.append(f"{float(scores[i]):.2f}")
         if parts:
             tag = " ".join(parts)
             cv2.putText(

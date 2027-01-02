@@ -1,8 +1,10 @@
 # Chapter 07 — L2_practice (실습)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch07_spatial_counting_app.md](../../../docs/ch07_spatial_counting_app.md)
+
 `supervision` 라이브러리의 `Detections`, `PolygonZone`, `LineZone` API를 `logistics_mot.mp4`와 `frame_detections.json`에 적용하여 구역 점유 및 통과 이벤트를 JSON 로그와 스냅샷으로 저장합니다.
 
-## Supervision 이벤트 파이프라인
+## 1. Supervision 이벤트 파이프라인
 
 ```mermaid
 flowchart LR
@@ -13,7 +15,7 @@ flowchart LR
     LZ --> JSON
 ```
 
-## 스크립트 및 산출물
+## 2. 스크립트 및 산출물
 
 | 항목 | 경로 | 설명 |
 | :--- | :--- | :--- |
@@ -21,7 +23,7 @@ flowchart LR
 | JSON 로그 | `output/ch07/supervision_zone_events.json` | 최대 점유 수, IN/OUT 카운트, 이벤트 배열 |
 | 스냅샷 PNG | `output/ch07/supervision_zone_snapshot.png` | `F:28` 구역/라인/트랙 시각화 |
 
-## 실행 방법
+## 3. 실행 방법
 
 ```bash
 python3 chapters/ch07_spatial_counting_app/L2_practice/supervision_zone_monitor.py

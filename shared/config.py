@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) 전역 설정 및 경로 상수."""
+"""learn_detection_tracking 전역 설정 및 경로 상수."""
 
 from __future__ import annotations
 

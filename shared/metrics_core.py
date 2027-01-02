@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) 객체탐지 평가지표 및 칼만/SORT/ByteTrack 핵심 구현."""
+"""learn_detection_tracking 객체탐지 평가지표 및 칼만/SORT/ByteTrack 핵심 구현."""
 
 from __future__ import annotations
 

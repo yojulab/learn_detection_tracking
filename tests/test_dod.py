@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) Definition of Done (DoD) 자동 검증 테스트."""
+"""learn_detection_tracking Definition of Done (DoD) 자동 검증 테스트."""
 
 from __future__ import annotations
 
@@ -23,6 +23,40 @@ CHAPTERS_DIR = REPO_ROOT / "chapters"
 DOCS_DIR = REPO_ROOT / "docs"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 MERMAID_BLOCK_RE = re.compile(r"```mermaid\s*(.*?)```", re.DOTALL)
+
+
+def _iter_repo_text_files(exclude_self: bool = True):
+    """검증 대상 텍스트 파일을 순회합니다 (.git, etc/legacy*, 캐시 제외)."""
+    binary_exts = {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".mp4",
+        ".avi",
+        ".pt",
+        ".onnx",
+        ".zip",
+        ".whl",
+        ".ico",
+        ".woff2",
+        ".db",
+        ".sqlite",
+    }
+    self_path = (REPO_ROOT / "tests" / "test_dod.py").resolve()
+    for path in sorted(REPO_ROOT.rglob("*")):
+        if not path.is_file():
+            continue
+        rel_parts = path.relative_to(REPO_ROOT).parts
+        if any(p in (".git", ".pytest_cache", "__pycache__") for p in rel_parts):
+            continue
+        if len(rel_parts) >= 2 and rel_parts[0] == "etc" and rel_parts[1].startswith("legacy"):
+            continue
+        if exclude_self and path.resolve() == self_path:
+            continue
+        if path.suffix.lower() in binary_exts:
+            continue
+        yield path
 
 
 def test_ch03_iou_nms_ap_map50_math() -> None:
@@ -105,6 +139,21 @@ def test_all_chapter_and_subchapter_readmes_have_diagrams_and_tables() -> None:
             errors.append(f"NO TABLE: {path.relative_to(REPO_ROOT)}")
 
     assert not errors, "README diagram/table check failed:\n" + "\n".join(errors)
+
+
+def test_root_readme_standard_structure() -> None:
+    """루트 README.md가 표준 4개 섹션 제목과 2개 이상의 Mermaid 블록을 포함하는지 검증합니다."""
+    text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    required_headings = [
+        "## 1. 전체 학습 아키텍처",
+        "## 2. 표준 디렉터리 구조 및 허브 문서",
+        "## 3. 챕터별 교안 및 실습 코드 맵",
+        "## 4. 설치 및 실행 가이드",
+    ]
+    missing = [h for h in required_headings if h not in text]
+    assert not missing, f"Missing standard root README headings: {missing}"
+    blocks = MERMAID_BLOCK_RE.findall(text)
+    assert len(blocks) >= 2, f"Expected >= 2 Mermaid blocks in root README, found {len(blocks)}"
 
 
 def test_docs_and_readme_no_broken_relative_links() -> None:
@@ -210,26 +259,44 @@ def test_web_ppt_and_workflows_dod() -> None:
         wf_text = wf.read_text(encoding="utf-8")
         assert "develop" not in wf_text, f"Forbidden 'develop' reference in {wf.relative_to(REPO_ROOT)}"
 
-    # 2. Zero Book N labels across Web PPT, workflows, and hub READMEs
-    book_re = re.compile(r"\bbook\s*[0-9]+\b", re.IGNORECASE)
-    checked_no_book = [
-        REPO_ROOT / "README.md",
-        DOCS_DIR / "README.md",
-        *sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml")),
-        *sorted(DOCS_DIR.glob("*.html")),
-        *sorted(DOCS_DIR.glob("*.css")),
-        *sorted(DOCS_DIR.glob("*.js")),
-        *sorted((DOCS_DIR / "slides").glob("*.js")),
-        *sorted((DOCS_DIR / "viz").glob("*.html")),
-    ]
-    book_hits = []
-    for p in checked_no_book:
-        txt = p.read_text(encoding="utf-8")
+    # 2. Zero Book N labels or book[0-9] filenames across repo
+    book_re = re.compile(r"\bbook\s*[_-]?\s*[0-9]+\b", re.IGNORECASE)
+    book_hits: list[str] = []
+    book_names: list[str] = []
+    for p in _iter_repo_text_files(exclude_self=True):
+        rel = str(p.relative_to(REPO_ROOT))
+        if re.search(r"book[0-9]", rel, re.IGNORECASE):
+            book_names.append(rel)
+        txt = p.read_text(encoding="utf-8", errors="ignore")
         if book_re.search(txt):
-            book_hits.append(str(p.relative_to(REPO_ROOT)))
+            book_hits.append(rel)
+    assert not book_names, f"Forbidden 'book[0-9]' filenames found: {book_names}"
     assert not book_hits, f"Forbidden 'Book N' label found in: {book_hits}"
 
-    # 3. Zero cartoons, exercises, mermaid, foreignObject, mermaid CDN in Web PPT HTML/JS
+    # 3. Zero duration/day tokens across repo
+    duration_tokens = ("48시간", "6일", "08:00:00", "(0.5h)", "일일 과제")
+    duration_hits: list[str] = []
+    for p in _iter_repo_text_files(exclude_self=True):
+        rel = str(p.relative_to(REPO_ROOT))
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+        for tok in duration_tokens:
+            if tok in txt:
+                duration_hits.append(f"{rel} contains {tok!r}")
+    assert not duration_hits, "Forbidden duration/day tokens found:\n" + "\n".join(duration_hits)
+
+    # 4. Home hero card check in docs/index.html
+    index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    home_sub_m = re.search(r'<p class="home-sub">(.*?)</p>', index_html, re.DOTALL)
+    assert home_sub_m is not None, "Missing .home-sub in docs/index.html"
+    assert "Part 1" not in home_sub_m.group(1), ".home-sub must not contain 'Part 1'"
+    hero_m = re.search(r'<section class="home-hero">(.*?)</section>', index_html, re.DOTALL)
+    assert hero_m is not None, "Missing .home-hero in docs/index.html"
+    hero_html = hero_m.group(1)
+    assert ">선수 지식<" in hero_html, "Hero card must contain '>선수 지식<'"
+    for banned in ("초급자 선수 지식", "실행 환경", "실행 ("):
+        assert banned not in hero_html, f"Hero card must not contain {banned!r}"
+
+    # 5. Zero cartoons, exercises, mermaid, foreignObject, mermaid CDN in Web PPT HTML/JS
     web_ppt_files = [
         *sorted(DOCS_DIR.glob("*.html")),
         *sorted(DOCS_DIR.glob("*.js")),
@@ -255,7 +322,7 @@ def test_web_ppt_and_workflows_dod() -> None:
                 bad_tokens.append(f"{p.relative_to(REPO_ROOT)} contains {tok!r}")
     assert not bad_tokens, "Forbidden Web PPT tokens found:\n" + "\n".join(bad_tokens)
 
-    # 4. Every viz/*.html must contain inline <svg
+    # 6. Every viz/*.html must contain inline <svg
     viz_files = sorted((DOCS_DIR / "viz").glob("*.html"))
     assert len(viz_files) == 7
     for vf in viz_files:
@@ -263,11 +330,14 @@ def test_web_ppt_and_workflows_dod() -> None:
             f"Missing inline <svg> in {vf.relative_to(REPO_ROOT)}"
         )
 
-    # 5. Verify GitHub blob/tree links & codeLinkPill paths & local href/src exist on disk
+    # 7. Verify GitHub blob/tree links & codeLinkPill paths & local href/src exist on disk
     gh_prefix = "https://github.com/yojulab/learn_detection_tracking/"
-    gh_re = re.compile(r"https://github\.com/yojulab/learn_detection_tracking/(?:blob|tree)/main/([^\"'\s)#]+)")
+    gh_re = re.compile(
+        r"https://github\.com/yojulab/learn_detection_tracking/(?:blob|tree)/main/([^\"'\s)#]+)"
+    )
     pill_re = re.compile(
-        r"codeLinkPill\(\s*['\"](?:ipynb|py|l2|l3|doc)['\"]\s*,\s*['\"][^'\"]+['\"]\s*,\s*['\"]([^'\"]+)['\"]"
+        r"codeLinkPill\(\s*['\"](?:ipynb|py|l2|l3|doc)['\"]\s*,"
+        r"\s*['\"][^'\"]+['\"]\s*,\s*['\"]([^'\"]+)['\"]"
     )
     local_attr_re = re.compile(r"""(?:href|src)=["']([^"']+)["']""")
     broken_refs = []

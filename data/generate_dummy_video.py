@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) 더미 이동 객체 동영상·라벨·YOLO 미니 데이터셋 생성기.
+"""learn_detection_tracking 더미 이동 객체 동영상·라벨·YOLO 미니 데이터셋 생성기.
 
 생성 자산 (`data/generated/`):
 1. logistics_mot.mp4         : 작업자/박스 이동 + 가림 교차 + 침입 구역/카운팅 라인 통과 영상
@@ -173,7 +173,7 @@ def _write_yolo_mini_datasets(out_dir: Path) -> None:
 
 
 def generate_dummy_video() -> Path:
-    """Book 3의 모든 더미 영상과 JSON/YOLO 데이터셋을 생성합니다."""
+    """learn_detection_tracking의 모든 더미 영상과 JSON/YOLO 데이터셋을 생성합니다."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dets = _render_mot_video(OUT_DIR / "logistics_mot.mp4", cam_label="CAM1")
     _render_mot_video(OUT_DIR / "logistics_cam2.mp4", n_frames=36, cam_label="CAM2")

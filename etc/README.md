@@ -1,6 +1,10 @@
 # 레거시 보관 디렉터리 (`etc/`)
 
-Book 3 표준 명세(`learn_detection_tracking`) 재편 이전의 챕터·공유 유틸리티·데이터를 보관합니다.
+> 상위 루트: [README.md](../README.md) | 실습 코드 허브: [chapters/README.md](../chapters/README.md)
+
+`learn_detection_tracking` 표준 구조 재편 이전의 챕터·공유 유틸리티·데이터를 보관합니다.
+
+## 1. 아카이브 구조
 
 ```mermaid
 flowchart LR
@@ -8,6 +12,8 @@ flowchart LR
     OLD --> LS["legacy_shared/"]
     OLD --> LD["legacy_datas/"]
 ```
+
+## 2. 보관 항목
 
 | 경로 | 보관 내용 |
 | :--- | :--- |

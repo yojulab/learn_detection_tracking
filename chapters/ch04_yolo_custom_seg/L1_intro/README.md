@@ -1,8 +1,10 @@
 # Ch.04 / L1_intro — YOLO 기본 추론, YAML 검증 및 최소 학습
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch04_yolo_custom_seg.md](../../../docs/ch04_yolo_custom_seg.md)
+
 `load_yolo_model("detect")`를 사용해 더미 물류 데이터셋으로 추론·검증·1 Epoch CPU 학습을 수행합니다.
 
-## 실행 순서
+## 1. 실행 순서
 
 ```mermaid
 flowchart LR
@@ -10,7 +12,7 @@ flowchart LR
     S2 --> S3["03_yolo_train_minimal.py"]
 ```
 
-## 파일 목록
+## 2. 파일 목록
 
 | 파일 | 설명 | 산출물 |
 | :--- | :--- | :--- |

@@ -1,8 +1,10 @@
 # Ch.02 / L2_practice — 차별적 학습률 및 Freeze 벤치마크
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch02_transfer_finetuning.md](../../../docs/ch02_transfer_finetuning.md)
+
 백본과 분류 헤드에 서로 다른 학습률을 적용하는 방법과, 3가지 Freeze 스케줄의 학습 속도·파라미터 비율·손실을 비교합니다.
 
-## 파라미터 그룹 분리 흐름
+## 1. 파라미터 그룹 분리 흐름
 
 ```mermaid
 flowchart LR
@@ -10,7 +12,7 @@ flowchart LR
     OPT --> G2["head(fc) 그룹 (lr=1e-3)"]
 ```
 
-## 파일 목록
+## 2. 파일 목록
 
 | 파일 | 설명 | 산출물 |
 | :--- | :--- | :--- |

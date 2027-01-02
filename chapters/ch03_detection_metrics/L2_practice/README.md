@@ -1,8 +1,10 @@
 # Ch.03 / L2_practice — mAP@50 평가 및 TP/FP/FN 오류 분석
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch03_detection_metrics.md](../../../docs/ch03_detection_metrics.md)
+
 `ensure_dummy_data()`가 생성한 정답/예측 JSON 파일로 실무형 평가 리포트와 오탐·미탐 원인 분류를 수행합니다.
 
-## 평가 파이프라인
+## 1. 평가 파이프라인
 
 ```mermaid
 flowchart LR
@@ -11,7 +13,7 @@ flowchart LR
     JSON --> ANA["confusion_fp_fn_analyzer.py"]
 ```
 
-## 파일 목록
+## 2. 파일 목록
 
 | 파일 | 설명 | 산출물 |
 | :--- | :--- | :--- |

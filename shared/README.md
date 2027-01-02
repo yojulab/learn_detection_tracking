@@ -1,6 +1,10 @@
-# Book 3 공통 모듈 (`shared/`)
+# 공통 모듈 허브 (`shared/`)
+
+> 상위 루트: [README.md](../README.md) | 실습 코드 허브: [chapters/README.md](../chapters/README.md)
 
 탐지·추적 챕터 전반에서 재사용하는 경로/시드 설정, 시각화, 지표/트래커 수학 코어, 오프라인 모델 허브입니다.
+
+## 1. 모듈 의존 구조
 
 ```mermaid
 flowchart LR
@@ -9,6 +13,8 @@ flowchart LR
     CH --> MET["metrics_core.py"]
     CH --> HUB["model_hub.py"]
 ```
+
+## 2. 모듈 목록
 
 | 모듈 | 주요 심볼 | 역할 |
 | :--- | :--- | :--- |

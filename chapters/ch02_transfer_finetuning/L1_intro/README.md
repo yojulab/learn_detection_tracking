@@ -1,8 +1,10 @@
 # Ch.02 / L1_intro — 동결 및 점진적 해제 입문
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch02_transfer_finetuning.md](../../../docs/ch02_transfer_finetuning.md)
+
 사전학습 백본을 동결해 분류 헤드만 학습하는 방법과 상위 블록부터 단계적으로 해제하는 방법을 익힙니다.
 
-## 단계별 해제 흐름
+## 1. 단계별 해제 흐름
 
 ```mermaid
 flowchart TD
@@ -11,7 +13,7 @@ flowchart TD
     F3 --> F4["Stage 4: 전체 미세조정 (Full Fine-tuning)"]
 ```
 
-## 파일 목록
+## 2. 파일 목록
 
 | 파일 | 설명 | 핵심 포인트 |
 | :--- | :--- | :--- |

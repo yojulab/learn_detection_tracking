@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) 경량/오프라인 안전 모델 로더 허브."""
+"""learn_detection_tracking 경량/오프라인 안전 모델 로더 허브."""
 
 from __future__ import annotations
 

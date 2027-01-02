@@ -1,8 +1,10 @@
 # Ch.03 / L1_intro — IoU, NMS, PR/AP 핵심 알고리즘
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch03_detection_metrics.md](../../../docs/ch03_detection_metrics.md)
+
 `shared.metrics_core`의 NumPy 구현체를 활용해 객체탐지 평가지표의 수학적 원리를 실습합니다.
 
-## 알고리즘 연결 구조
+## 1. 알고리즘 연결 구조
 
 ```mermaid
 flowchart LR
@@ -11,7 +13,7 @@ flowchart LR
     N --> P["compute_pr_ap"]
 ```
 
-## 파일 목록
+## 2. 파일 목록
 
 | 파일 | 설명 | 산출물 |
 | :--- | :--- | :--- |

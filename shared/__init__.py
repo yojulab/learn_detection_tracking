@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) 공통 모듈 패키지."""
+"""learn_detection_tracking 공통 모듈 패키지."""
 
 from shared.config import (
     DATA_DIR,

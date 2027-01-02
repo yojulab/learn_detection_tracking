@@ -1,4 +1,4 @@
-"""Book 3 (learn_detection_tracking) 바운딩박스, 트래킹 ID, 궤적, Zone 시각화 헬퍼."""
+"""learn_detection_tracking 바운딩박스, 트래킹 ID, 궤적, Zone 시각화 헬퍼."""
 
 from __future__ import annotations
 

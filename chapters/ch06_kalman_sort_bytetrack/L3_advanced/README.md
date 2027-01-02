@@ -1,8 +1,10 @@
 # Chapter 06 — L3_advanced (심화)
 
+> 상위 챕터: [../README.md](../README.md) | 상세 교안: [../../../docs/ch06_kalman_sort_bytetrack.md](../../../docs/ch06_kalman_sort_bytetrack.md)
+
 Ultralytics 호환 BoT-SORT YAML 설정 생성, 카메라 전역 이동 보정(GMC, 위상 상관 기반) 시연, HSV 히스토그램 기반 Re-ID 코사인 유사도 검증, 그리고 MOTChallenge 포맷 TXT 로그 출력을 다룹니다.
 
-## BoT-SORT 개념 파이프라인
+## 1. BoT-SORT 개념 파이프라인
 
 ```mermaid
 flowchart LR
@@ -12,7 +14,7 @@ flowchart LR
     TRK --> LOG
 ```
 
-## 스크립트 및 산출물
+## 2. 스크립트 및 산출물
 
 | 항목 | 경로 | 설명 |
 | :--- | :--- | :--- |
@@ -20,7 +22,7 @@ flowchart LR
 | YAML 설정 | `output/ch06/botsort_custom.yaml` | `gmc_method`, `with_reid`, `track_buffer` 등 설정 |
 | MOT 로그 | `output/ch06/botsort_mot_log.txt` | `frame,id,x,y,w,h,conf,-1,-1,-1` 형식 |
 
-## 실행 방법
+## 3. 실행 방법
 
 ```bash
 python3 chapters/ch06_kalman_sort_bytetrack/L3_advanced/botsort_reid_tracker.py

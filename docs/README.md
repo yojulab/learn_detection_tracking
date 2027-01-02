@@ -1,4 +1,6 @@
-# 전이학습·객체탐지 & 실시간 트래킹 교안·웹 PPT 허브 (`docs/`)
+# 교안·웹 PPT 허브 (`docs/`)
+
+> 상위 루트: [README.md](../README.md) | 실습 코드 허브: [chapters/README.md](../chapters/README.md)
 
 평가 대비 핵심 항목(Freeze/Unfreeze, IoU, NMS, Precision-Recall, mAP@50)과 최신 MOT 트래킹 이론을 정리한 교안 및 인터랙티브 웹 PPT 모음입니다.
 
@@ -7,11 +9,15 @@
 - **메인 강의 본편 (36장)**: [lecture.html](lecture.html)
 - **발표자 창**: [presenter.html](presenter.html)
 
+## 1. 교안 구성 흐름
+
 ```mermaid
 flowchart LR
     D1["Ch01-02 아키텍처·전이"] --> D2["Ch03-04 탐지·YOLO"]
     D2 --> D3["Ch05-07 MOT·공간관제"]
 ```
+
+## 2. 챕터별 교안 목록
 
 | 문서 | 대상 챕터 | 주요 내용 |
 | :--- | :--- | :--- |

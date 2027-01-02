@@ -1,8 +1,10 @@
 # Ch.04 YOLO 커스텀 학습, 분할 & RT-DETR 비교
 
+> 상위 허브: [chapters/README.md](../README.md) | 상세 교안: [docs/ch04_yolo_custom_seg.md](../../docs/ch04_yolo_custom_seg.md)
+
 Ultralytics `yolo11n`, `yolo11n-seg`, `rtdetr-l` 아키텍처를 오프라인 안전 환경에서 로드하여 데이터셋 검증, 1 Epoch 최소 학습, MLflow SQLite 실험 추적, 인스턴스 분할 및 Transformer 탐지기 비교까지 실습합니다.
 
-## 챕터 학습 흐름
+## 1. 챕터 학습 흐름
 
 ```mermaid
 flowchart LR
@@ -11,7 +13,7 @@ flowchart LR
     L3 --> DOC["docs/ch04_yolo_custom_seg.md"]
 ```
 
-## 하위 구성
+## 2. 하위 구성
 
 | 레벨 | 경로 | 핵심 내용 |
 | :--- | :--- | :--- |

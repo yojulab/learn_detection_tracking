@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "learn-detection-tracking"
 version = "1.0.0"
-description = "Book 3. 전이학습·객체탐지 & 실시간 트래킹 — PyTorch/HF/timm/YOLO/Supervision 실습 및 교안 저장소"
+description = "전이학습·객체탐지 & 실시간 트래킹 — PyTorch/HF/timm/YOLO/Supervision 실습 및 교안 저장소"
 requires-python = ">=3.11"
 dependencies = [
     "torch>=2.2.0",

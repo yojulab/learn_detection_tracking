@@ -1,6 +1,10 @@
-# Book 3 실습 챕터 허브 (`chapters/`)
+# 실습 챕터 허브 (`chapters/`)
+
+> 상위 루트: [README.md](../README.md) | 상세 교안 허브: [docs/README.md](../docs/README.md)
 
 `L1_intro/`는 `# %%` 셀 기반 `.py`와 `.ipynb` 1:1 쌍으로 제공되며, `L2_practice/` 및 `L3_advanced/`는 `.py` 전용입니다.
+
+## 1. 학습 흐름
 
 ```mermaid
 flowchart LR
@@ -8,6 +12,8 @@ flowchart LR
     D --> M["Ch05-06 MOT·추적기"]
     M --> A["Ch07 공간 분석·관제"]
 ```
+
+## 2. 챕터 목록
 
 | 챕터 | 디렉터리 | 핵심 주제 |
 | :--- | :--- | :--- |

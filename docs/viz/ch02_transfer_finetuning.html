@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.02 전이학습과 Fine-tuning | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.02 전이학습과 Fine-tuning</h1>
+    <p class="subtitle">사전학습 백본을 동결(Freeze)하고 단계적으로 해제(Unfreeze)하며 차등 학습률과 불균형 가중 손실을 적용합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">1단계 전략</div><div class="k-val">Freeze Head</div><div class="k-sub">소량 데이터 과적합 방지</div></div>
+      <div class="kpi"><div class="k-label">차등 학습률</div><div class="k-val">1e-5 → 1e-3</div><div class="k-sub">앞쪽 작게 · 헤드 크게</div></div>
+      <div class="kpi"><div class="k-label">불균형 핵심 지표</div><div class="k-val">Macro-F1</div><div class="k-sub">Accuracy 착시 방지</div></div>
+      <div class="kpi"><div class="k-label">고급 트레이너</div><div class="k-val">HF Trainer</div><div class="k-sub">클래스 가중 손실 결합</div></div>
+    </section>
+    <section class="card">
+      <h2>전이학습 전략 분기 다이어그램</h2>
+      <div class="diag"><svg viewBox="0 0 1080 340" role="img" aria-label="데이터 규모별 전이학습 전략 3분기 다이어그램">
+  <defs><marker id="c2-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <rect x="28" y="118" width="220" height="104" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="138" y="156" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">데이터셋 규모</text>
+  <text x="138" y="186" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#cbd5e1">사전학습 가중치 로드</text>
+  <path d="M 250 170 C 310 170, 310 66, 370 66 L 564 66" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c2-arr)"/>
+  <path d="M 250 170 L 564 170" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c2-arr)"/>
+  <path d="M 250 170 C 310 170, 310 274, 370 274 L 564 274" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c2-arr)"/>
+  <rect x="384" y="49" width="166" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="467" y="66" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">소량 (&lt; 1천장)</text>
+  <rect x="384" y="153" width="166" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="467" y="170" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">중간 (1천~1만장)</text>
+  <rect x="384" y="257" width="166" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="467" y="274" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">대규모 (1만장+)</text>
+  <rect x="572" y="26" width="480" height="80" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="812" y="54" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#eff6ff">Feature Extraction (백본 Freeze)</text>
+  <text x="812" y="82" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#bfdbfe">분류 헤드만 학습 · 과적합 위험 최소</text>
+  <rect x="572" y="130" width="480" height="80" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="812" y="158" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#fef3c7">Partial Unfreeze + 차등 학습률</text>
+  <text x="812" y="186" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#fde68a">상위 블록 해제 · 1e-5 / 1e-4 / 1e-3</text>
+  <rect x="572" y="234" width="480" height="80" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="812" y="262" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#ecfdf5">Full Fine-tuning</text>
+  <text x="812" y="290" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#a7f3d0">전체 해제 · Warmup + Cosine 스케줄</text>
+</svg></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.02 전이학습 전략 비교표">
+        <table><thead><tr><th scope="col">전략</th><th scope="col">학습 대상</th><th scope="col">권장 LR</th><th scope="col">과적합 위험</th><th scope="col">추천 상황</th></tr></thead><tbody>
+          <tr><th scope="row">Feature Extraction</th><td>Head만</td><td>1e-3</td><td>매우 낮음</td><td>초기 베이스라인 · 소량셋</td></tr>
+          <tr><th scope="row">Partial Unfreeze</th><td>상위 블록 + Head</td><td>1e-5 ~ 1e-3</td><td>보통</td><td>도메인 차이가 있는 제조 검사</td></tr>
+          <tr><th scope="row">Full Fine-tuning</th><td>전체 모델</td><td>1e-5 ~ 3e-4</td><td>높음</td><td>대규모 라벨링 데이터셋</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch02_transfer_finetuning/L1_intro/01_feature_extraction.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Feature Extraction (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch02_transfer_finetuning/L1_intro/02_layer_unfreezing.ipynb" target="_blank" rel="noopener noreferrer">📓 02 Layer Unfreezing (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch02_transfer_finetuning/L2_practice/discriminative_lr_trainer.py" target="_blank" rel="noopener noreferrer">🛠️ 차등 LR 트레이너 ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch02_transfer_finetuning/L2_practice/freeze_schedule_benchmark.py" target="_blank" rel="noopener noreferrer">🛠️ Freeze 스케줄 벤치 ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch02_transfer_finetuning/L3_advanced/hf_trainer_imbalanced.py" target="_blank" rel="noopener noreferrer">🚀 불균형 HF Trainer ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/docs/ch02_transfer_finetuning.md" target="_blank" rel="noopener noreferrer">📖 Ch.02 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

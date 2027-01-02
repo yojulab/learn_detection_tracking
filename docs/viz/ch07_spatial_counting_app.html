@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.07 공간 분석·카운팅·실시간 관제 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.07 공간 분석 · 카운팅 · 실시간 관제</h1>
+    <p class="subtitle">트래킹 고유 ID와 궤적을 활용해 다각형 ROI 침입 경보, 방향성 IN/OUT 라인 카운팅, 멀티스트림 관제를 구축합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">궤적 버퍼</div><div class="k-val">deque(N)</div><div class="k-sub">메모리 안전 이동선</div></div>
+      <div class="kpi"><div class="k-label">침입 판정</div><div class="k-val">Polygon ROI</div><div class="k-sub">위험구역 진입·체류</div></div>
+      <div class="kpi"><div class="k-label">방향 카운팅</div><div class="k-val">IN / OUT</div><div class="k-sub">ID당 1회 중복 방지</div></div>
+      <div class="kpi"><div class="k-label">통합 관제</div><div class="k-val">Supervision</div><div class="k-sub">멀티스트림 이벤트 집계</div></div>
+    </section>
+    <section class="card">
+      <h2>공간 관제 3대 패턴 아키텍처</h2>
+      <div class="diag"><svg viewBox="0 0 1080 300" role="img" aria-label="고유 ID 궤적에서 ROI 침입, 라인 카운팅, 멀티스트림 관제로 이어지는 구조">
+  <defs><marker id="c7-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <rect x="24" y="88" width="210" height="124" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="129" y="134" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#eff6ff">고유 ID 궤적</text>
+  <text x="129" y="166" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#bfdbfe">bottom-center 기준점</text>
+  <line x1="236" y1="150" x2="278" y2="150" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c7-arr)"/>
+  <rect x="286" y="34" width="248" height="104" rx="14" fill="#3d151b" stroke="#f87171" stroke-width="2.2"/>
+  <text x="410" y="74" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#fef2f2">ROI 다각형 침입</text>
+  <text x="410" y="104" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fecaca">pointPolygonTest 경보</text>
+  <rect x="286" y="162" width="248" height="104" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="410" y="202" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">라인 교차 카운팅</text>
+  <text x="410" y="232" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">IN / OUT 방향 집계</text>
+  <path d="M 536 86 L 604 150" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c7-arr)"/>
+  <path d="M 536 214 L 604 150" fill="none" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c7-arr)"/>
+  <rect x="614" y="88" width="214" height="124" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="721" y="134" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f5f3ff">Supervision</text>
+  <text x="721" y="166" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#ddd6fe">Zone · Line 통합</text>
+  <line x1="830" y1="150" x2="866" y2="150" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c7-arr)"/>
+  <rect x="874" y="88" width="182" height="124" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="965" y="134" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#fef3c7">관제 이벤트</text>
+  <text x="965" y="166" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#fde68a">JSON · 멀티스트림</text>
+</svg></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.07 공간 관제 패턴 비교표">
+        <table><thead><tr><th scope="col">기능</th><th scope="col">판정 방식</th><th scope="col">중복 방지</th><th scope="col">현업 활용</th></tr></thead><tbody>
+          <tr><th scope="row">궤적 시각화</th><td>ID별 좌표 deque 누적</td><td>maxlen으로 길이 제한</td><td>동선 병목·히트맵</td></tr>
+          <tr><th scope="row">ROI 침입 감지</th><td>Point-in-Polygon</td><td>연속 K프레임 디바운싱</td><td>위험구역 안전 경보</td></tr>
+          <tr><th scope="row">라인 카운팅</th><td>외적 부호 전환 판정</td><td>counted_ids 집합</td><td>출입 인원·물량 집계</td></tr>
+          <tr><th scope="row">멀티스트림 관제</th><td>채널별 독립 트래커</td><td>camera_id 네임스페이스</td><td>다채널 CCTV 대시보드</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch07_spatial_counting_app/L1_intro/01_trajectory_drawing.ipynb" target="_blank" rel="noopener noreferrer">📓 01 궤적 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch07_spatial_counting_app/L1_intro/02_roi_polygon_intrusion.ipynb" target="_blank" rel="noopener noreferrer">📓 02 ROI 침입 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch07_spatial_counting_app/L1_intro/03_line_crossing_counter.ipynb" target="_blank" rel="noopener noreferrer">📓 03 라인 카운팅 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch07_spatial_counting_app/L2_practice/supervision_zone_monitor.py" target="_blank" rel="noopener noreferrer">🛠️ Supervision 관제 ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch07_spatial_counting_app/L3_advanced/multi_stream_monitor.py" target="_blank" rel="noopener noreferrer">🚀 멀티스트림 모니터 ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/docs/ch07_spatial_counting_app.md" target="_blank" rel="noopener noreferrer">📖 Ch.07 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

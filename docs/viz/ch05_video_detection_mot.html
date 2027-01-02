@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.05 동영상 탐지와 MOT 기초 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.05 동영상 탐지와 MOT 기초</h1>
+    <p class="subtitle">연속 비디오 프레임에서 탐지를 반복할 때 생기는 중복 집계 문제와 conf·iou 임계값의 FPS 트레이드오프를 점검합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">30fps 예산</div><div class="k-val">33.3 ms</div><div class="k-sub">프레임당 최대 처리 시간</div></div>
+      <div class="kpi"><div class="k-label">신뢰도 기준</div><div class="k-val">conf</div><div class="k-sub">FP vs FN 균형 조절</div></div>
+      <div class="kpi"><div class="k-label">중복 억제 기준</div><div class="k-val">NMS iou</div><div class="k-sub">혼잡도 기반 0.3~0.7</div></div>
+      <div class="kpi"><div class="k-label">핵심 패러다임</div><div class="k-val">TBD</div><div class="k-sub">Tracking-by-Detection</div></div>
+    </section>
+    <section class="card">
+      <h2>프레임 탐지 vs MOT 비교 다이어그램</h2>
+      <div class="diag"><svg viewBox="0 0 1080 280" role="img" aria-label="비디오 프레임 탐지와 다중 객체 추적의 ID 연결 차이">
+  <defs><marker id="c5-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <rect x="24" y="76" width="210" height="128" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="129" y="124" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">MP4 / CCTV</text>
+  <text x="129" y="156" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#cbd5e1">Frame t, t+1, t+2</text>
+  <line x1="236" y1="140" x2="278" y2="140" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c5-arr)"/>
+  <rect x="286" y="76" width="220" height="128" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="396" y="124" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#eff6ff">YOLO 탐지</text>
+  <text x="396" y="156" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#bfdbfe">conf · iou 필터</text>
+  <line x1="508" y1="140" x2="550" y2="140" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c5-arr)"/>
+  <rect x="558" y="76" width="220" height="128" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="668" y="124" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#fef3c7">ID 연관 (MOT)</text>
+  <text x="668" y="156" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#fde68a">시간 축 연결</text>
+  <line x1="780" y1="140" x2="822" y2="140" stroke="#94a3b8" stroke-width="2.5" marker-end="url(#c5-arr)"/>
+  <rect x="830" y="76" width="226" height="128" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="943" y="124" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#ecfdf5">중복 없는 집계</text>
+  <text x="943" y="156" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#a7f3d0">고유 ID #1, #2, #3</text>
+</svg></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.05 임계값 트레이드오프 표">
+        <table><thead><tr><th scope="col">설정</th><th scope="col">오탐(FP)</th><th scope="col">미탐(FN)</th><th scope="col">추천 용도</th></tr></thead><tbody>
+          <tr><th scope="row">conf 0.15~0.25</th><td>증가</td><td>감소</td><td>ByteTrack 저신뢰 2차 매칭용</td></tr>
+          <tr><th scope="row">conf 0.35~0.50</th><td>균형</td><td>균형</td><td>일반 탐지·출입 카운팅</td></tr>
+          <tr><th scope="row">conf 0.65+</th><td>감소</td><td>증가</td><td>거짓 경보 최소화 무인 알람</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch05_video_detection_mot/L1_intro/01_video_yolo_detect.ipynb" target="_blank" rel="noopener noreferrer">📓 01 비디오 탐지 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch05_video_detection_mot/L1_intro/02_conf_iou_threshold.ipynb" target="_blank" rel="noopener noreferrer">📓 02 임계값 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch05_video_detection_mot/L1_intro/03_detect_vs_track.ipynb" target="_blank" rel="noopener noreferrer">📓 03 탐지 vs 추적 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch05_video_detection_mot/L2_practice/threshold_fps_profiler.py" target="_blank" rel="noopener noreferrer">🛠️ FPS 프로파일러 ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/docs/ch05_video_detection_mot.md" target="_blank" rel="noopener noreferrer">📖 Ch.05 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

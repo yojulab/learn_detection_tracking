@@ -1,6 +1,11 @@
-# Book 3 교안 허브 (`docs/`)
+# 전이학습·객체탐지 & 실시간 트래킹 교안·웹 PPT 허브 (`docs/`)
 
-평가 대비 핵심 항목(Freeze/Unfreeze, IoU, NMS, Precision-Recall, mAP@50)과 최신 MOT 트래킹 이론을 정리한 교안 모음입니다.
+평가 대비 핵심 항목(Freeze/Unfreeze, IoU, NMS, Precision-Recall, mAP@50)과 최신 MOT 트래킹 이론을 정리한 교안 및 인터랙티브 웹 PPT 모음입니다.
+
+- **웹 PPT 홈 포털**: [index.html](index.html) (배포: https://yojulab.github.io/learn_detection_tracking/)
+- **프롤로그 (4장)**: [prologue.html](prologue.html)
+- **메인 강의 본편 (36장)**: [lecture.html](lecture.html)
+- **발표자 창**: [presenter.html](presenter.html)
 
 ```mermaid
 flowchart LR

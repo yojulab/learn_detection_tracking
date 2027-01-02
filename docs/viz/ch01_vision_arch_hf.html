@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.01 대표 비전 아키텍처와 HF Pipeline | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.01 대표 비전 아키텍처와 HF Pipeline</h1>
+    <p class="subtitle">CNN(지역 필터)과 ViT(전역 패치 어텐션)의 차이를 이해하고 Hugging Face Pipeline·timm 백본 벤치마크를 비교합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">대표 CNN 백본</div><div class="k-val">ResNet · ConvNeXt</div><div class="k-sub">소량 데이터 안정적 수렴</div></div>
+      <div class="kpi"><div class="k-label">대표 경량 백본</div><div class="k-val">MobileNetV3</div><div class="k-sub">엣지·CPU 초고속 추론</div></div>
+      <div class="kpi"><div class="k-label">전역 문맥 모델</div><div class="k-val">ViT</div><div class="k-sub">16×16 패치 어텐션</div></div>
+      <div class="kpi"><div class="k-label">통합 추론 허브</div><div class="k-val">HF · timm</div><div class="k-sub">동일 인터페이스로 비교</div></div>
+    </section>
+    <section class="card">
+      <h2>백본 선택 흐름 다이어그램</h2>
+      <div class="diag"><svg viewBox="0 0 1080 390" role="img" aria-label="Ch.01 비전 백본 4종 선택 분기 다이어그램">
+  <defs><marker id="c1-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+  <rect x="24" y="146" width="210" height="98" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+  <text x="129" y="182" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">입력 이미지</text>
+  <text x="129" y="212" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#cbd5e1">(B, 3, 224, 224)</text>
+  <line x1="236" y1="195" x2="286" y2="195" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#c1-arr)"/>
+  <rect x="294" y="146" width="210" height="98" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="399" y="182" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#eff6ff">백본 선택기</text>
+  <text x="399" y="212" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#bfdbfe">timm / HF Hub</text>
+  <path d="M 506 195 C 550 195, 540 56, 584 56 L 712 56" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#c1-arr)"/>
+  <path d="M 506 195 C 550 195, 540 149, 584 149 L 712 149" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#c1-arr)"/>
+  <path d="M 506 195 C 550 195, 540 242, 584 242 L 712 242" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#c1-arr)"/>
+  <path d="M 506 195 C 550 195, 540 335, 584 335 L 712 335" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#c1-arr)"/>
+  <rect x="596" y="39" width="106" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="649" y="56" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">기준선</text>
+  <rect x="596" y="132" width="106" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="649" y="149" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">초경량</text>
+  <rect x="596" y="225" width="106" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="649" y="242" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">현대 CNN</text>
+  <rect x="596" y="318" width="106" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+  <text x="649" y="335" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#e2e8f0">전역 문맥</text>
+  <rect x="720" y="20" width="336" height="72" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+  <text x="888" y="45" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">resnet18</text>
+  <text x="888" y="72" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">잔차 연결 · CPU 실습 기본</text>
+  <rect x="720" y="113" width="336" height="72" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+  <text x="888" y="138" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">mobilenet_v3</text>
+  <text x="888" y="165" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">엣지·모바일 실시간 추론</text>
+  <rect x="720" y="206" width="336" height="72" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+  <text x="888" y="231" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">convnext</text>
+  <text x="888" y="258" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">미세 질감·산업 외관 검사</text>
+  <rect x="720" y="299" width="336" height="72" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+  <text x="888" y="324" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f5f3ff">vit</text>
+  <text x="888" y="351" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">패치 어텐션 · 복잡 장면</text>
+</svg></div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.01 백본 4종 비교표">
+        <table><thead><tr><th scope="col">백본</th><th scope="col">계열</th><th scope="col">연산량</th><th scope="col">장점</th><th scope="col">추천 환경</th></tr></thead><tbody>
+          <tr><th scope="row">resnet18</th><td>CNN</td><td>낮음</td><td>안정적 수렴과 높은 호환성</td><td>기준선 · CPU 실습</td></tr>
+          <tr><th scope="row">mobilenet_v3</th><td>경량 CNN</td><td>매우 낮음</td><td>초저지연 추론 속도</td><td>엣지 · 임베디드</td></tr>
+          <tr><th scope="row">convnext</th><td>현대 CNN</td><td>중~높음</td><td>강력한 지역·질감 표현력</td><td>산업 부품 외관 검사</td></tr>
+          <tr><th scope="row">vit</th><td>Transformer</td><td>높음</td><td>전역 패치 문맥 파악</td><td>GPU · 대규모 사전학습</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch01_vision_arch_hf/L1_intro/01_cnn_vit_overview.ipynb" target="_blank" rel="noopener noreferrer">📓 01 CNN/ViT (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch01_vision_arch_hf/L1_intro/02_hf_image_classification.ipynb" target="_blank" rel="noopener noreferrer">📓 02 HF 분류 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch01_vision_arch_hf/L1_intro/03_hf_object_detection.ipynb" target="_blank" rel="noopener noreferrer">📓 03 HF 탐지 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch01_vision_arch_hf/L2_practice/classification_workflow.py" target="_blank" rel="noopener noreferrer">🛠️ 분류 워크플로 ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch01_vision_arch_hf/L2_practice/timm_backbone_benchmark.py" target="_blank" rel="noopener noreferrer">🛠️ timm 벤치마크 ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/docs/ch01_vision_arch_hf.md" target="_blank" rel="noopener noreferrer">📖 Ch.01 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,10 +1,10 @@
-name: Book 3 CI (learn_detection_tracking)
+name: CI (learn_detection_tracking)
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 jobs:
   verify:

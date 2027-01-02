@@ -1,6 +1,13 @@
-# Book 3. 전이학습·객체탐지 & 실시간 트래킹 (`learn_detection_tracking`)
+# 전이학습·객체탐지 & 실시간 트래킹 (`learn_detection_tracking`)
 
 제조 공정 작업자·부품 탐지 및 물류 CCTV 다중 객체 추적을 주제로 **PyTorch · Hugging Face · timm · Ultralytics YOLO · Kalman/SORT/ByteTrack · Supervision** 실습 코드와 교안을 제공합니다.
+
+## 🌐 인터랙티브 웹 PPT (GitHub Pages)
+
+- **홈 포털**: https://yojulab.github.io/learn_detection_tracking/ ([`docs/index.html`](docs/index.html))
+- **프롤로그 (4장)**: https://yojulab.github.io/learn_detection_tracking/prologue.html ([`docs/prologue.html`](docs/prologue.html))
+- **메인 강의 본편 (3 Parts · 7 Chapters · 36장)**: https://yojulab.github.io/learn_detection_tracking/lecture.html ([`docs/lecture.html`](docs/lecture.html))
+- **발표자 창 (실시간 동기화)**: https://yojulab.github.io/learn_detection_tracking/presenter.html ([`docs/presenter.html`](docs/presenter.html))
 
 ```mermaid
 flowchart LR

@@ -47,7 +47,7 @@
           </div>
         </div>
         <div class="mini-card-grid" style="grid-template-columns:repeat(3,1fr);margin-top:20px">
-          <div class="mini-card"><strong>1. 직관 중심 다이어그램·표</strong><span>수식 유도 대신 그림과 비교표로 "왜 이 모델을 쓰는지" 먼저 이해합니다.</span></div>
+          <div class="mini-card"><strong>1. 왜 쓰는가 · 한계 극복</strong><span>다이어그램·비교표로 적용 업무와 이전 기법의 한계·해결을 먼저 익힙니다.</span></div>
           <div class="mini-card"><strong>2. GitHub 코드 바로가기</strong><span>각 챕터 마지막 장에서 <code>.ipynb</code> / <code>.py</code> 파일을 새 탭으로 바로 엽니다.</span></div>
           <div class="mini-card"><strong>3. 키보드 단축키</strong><span><code>→/Space</code> 다음 · <code>←</code> 이전 · <code>O</code> 전체 목차 · <code>P</code> 발표자 창</span></div>
         </div>`;
@@ -89,9 +89,9 @@
             <tr><th scope="col" style="width:170px">파트</th><th scope="col" style="width:220px">챕터</th><th scope="col">입력 상태</th><th scope="col">핵심 처리</th><th scope="col">출력 결과</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Part 1</th><td>Ch.01 · Ch.02</td><td>소량 제조 부품 이미지</td><td>백본 선택 · Feature Extraction · 차등 학습률</td><td>도메인 특화 분류·특징 모델</td></tr>
-            <tr><th scope="row">Part 2</th><td>Ch.03 · Ch.04</td><td>라벨링된 현장 이미지셋</td><td>IoU/NMS/mAP@50 평가 · YOLO/Seg/RT-DETR 학습</td><td>검증된 탐지·분할 모델 가중치</td></tr>
-            <tr><th scope="row">Part 3</th><td>Ch.05 ~ Ch.07</td><td>연속 CCTV 동영상 프레임</td><td>임계값 튜닝 · 칼만/ByteTrack · ROI/라인 규칙</td><td>고유 ID 궤적 &amp; 실시간 관제 이벤트</td></tr>
+            <tr><th scope="row">Part 1</th><td>Ch.01 · Ch.02</td><td>소량 제조 부품 이미지</td><td>백본 선택 · Freeze/차등 LR (과적합 해소)</td><td>도메인 특화 분류 모델 (위치 미파악→Part 2)</td></tr>
+            <tr><th scope="row">Part 2</th><td>Ch.03 · Ch.04</td><td>라벨링된 현장 이미지셋</td><td>IoU/NMS/mAP@50 · YOLO/Seg/RT-DETR (실시간 탐지)</td><td>검증된 탐지·분할 모델 (ID 부재→Part 3)</td></tr>
+            <tr><th scope="row">Part 3</th><td>Ch.05 ~ Ch.07</td><td>연속 CCTV 동영상 프레임</td><td>임계값 스윕 · ByteTrack · ROI/라인 (가림·중복 해소)</td><td>고유 ID 궤적 &amp; 실시간 관제 이벤트</td></tr>
           </tbody>
         </table>
       </div>`;

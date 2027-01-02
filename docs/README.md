@@ -4,6 +4,9 @@
 
 평가 대비 핵심 항목(Freeze/Unfreeze, IoU, NMS, Precision-Recall, mAP@50)과 최신 MOT 트래킹 이론을 정리한 교안 및 인터랙티브 웹 PPT 모음입니다.
 
+- **교안·웹 PPT 분리 이유**: 이론·수식의 배경과 현업 적용 사례(소량 불량 전이학습, 다중 부품·차량 탐지, 물류 컨베이어 카운팅·위험 구역 ROI 관제)는 Markdown 교안으로 깊이 있게 확인하고, 강의·복습 시에는 1920x1080 웹 PPT와 순수 SVG 인터랙티브 시각화로 핵심 한계 극복 흐름을 직관적으로 파악하기 위함입니다.
+- **실무 한계·보완**: 정적 교안·SVG 도식은 이상적 조건(고정 카메라·명확한 경계)을 가정하므로, 실제 현장 설계 시에는 각 교안의 ‘한계와 보완’ 표에 명시된 가림·저신뢰·도메인 시프트 대응 전략을 실습 코드(`chapters/`)와 함께 점검해야 합니다.
+
 - **웹 PPT 홈 포털**: [index.html](index.html) (배포: https://yojulab.github.io/learn_detection_tracking/)
 - **프롤로그 (4장)**: [prologue.html](prologue.html)
 - **메인 강의 본편 (36장)**: [lecture.html](lecture.html)

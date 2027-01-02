@@ -21,3 +21,11 @@ flowchart LR
 | `L2_practice` | [L2_practice/README.md](./L2_practice/README.md) | Discriminative LR, Freeze 스케줄 3종 벤치마크 |
 | `L3_advanced` | [L3_advanced/README.md](./L3_advanced/README.md) | WeightedRandomSampler + 가중 손실 트레이너 |
 | `docs` | [ch02_transfer_finetuning.md](../../docs/ch02_transfer_finetuning.md) | 전이학습 전략 비교 해설 |
+
+### 왜 배우는가 · 현업 적용 예시 · 이전 한계와 해결
+
+| 기법/기능 | 사용 이유 & 업무 예시 | 이전 방식의 한계 → 해결점 | 부족한 점(주의/보완) |
+| :--- | :--- | :--- | :--- |
+| **Freeze (Feature Extraction)** | 수십~수백 장 소량 불량(반도체·배터리) 초기 베이스라인 학습 | 처음부터 학습 시 소량 데이터 심각한 과적합 → 사전학습 백본 동결 후 헤드만 학습 | 현장 도메인이 ImageNet과 크게 다르면(X-ray·미세 스크래치) 표현력 부족 |
+| **Layer Unfreezing & 차등 LR** | 도메인 특화 특징 적응이 필요한 외관 검사 정밀 튜닝 | 전체 동일 큰 LR 적용 시 초기 일반 특징 파괴(Catastrophic Forgetting) → 상위 계층 해제·계층별 차등 LR | 과도한 해제는 여전히 과적합 위험 → 조기 종료·증강·Validation 추적 필수 |
+| **불균형 Sampler + 가중 손실** | 정상 99% vs 불량 1% 공정·의료 희귀 클래스 검출 | 일반 Cross-Entropy는 정상만 예측해도 높은 Accuracy 달성 → 오버샘플링과 클래스 가중 손실로 불량 Recall 개선 | 가중치가 과하면 정상 오탐(FP) 급증 → Precision-Recall 균형 점검(Ch.3 연결) |

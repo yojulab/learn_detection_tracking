@@ -33,7 +33,7 @@
         ],
         highlights: [
           ['초급자 핵심 직관', '이미 수백만 장을 학습한 "거인의 어깨(사전학습 가중치)" 위에 내 업무만 덧씌우기'],
-          ['현업 핵심 기술', '데이터가 적을수록 Freeze부터 시작하고, 차등 학습률로 표현 파괴 방지'],
+          ['현업 핵심 기술', '소량 데이터 처음부터 학습 과적합 → Freeze·차등 LR로 해소(위치 탐지는 Part 2)'],
         ],
         callout: '수백 장뿐인 현장 사진으로 어떻게 딥러닝 모델을 안정적으로 학습시킬 수 있을까?',
         abbr: [['CNN', 'Convolutional Neural Network'], ['ViT', 'Vision Transformer'], ['LR', 'Learning Rate']],
@@ -161,16 +161,16 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">resnet18</th><td>CNN</td><td>낮음</td><td>잔차 연결로 기울기 소실 방지, 수렴 안정</td><td>첫 베이스라인 · CPU 실습</td></tr>
-              <tr><th scope="row">mobilenet_v3</th><td>경량 CNN</td><td>매우 낮음</td><td>Depthwise Separable 합성곱으로 초고속</td><td>엣지 장비 · 실시간 전처리</td></tr>
-              <tr><th scope="row">convnext</th><td>현대 CNN</td><td>중간~높음</td><td>대형 커널·LayerNorm으로 높은 표현력</td><td>미세 결함 · 산업 검사</td></tr>
-              <tr><th scope="row">vit</th><td>Transformer</td><td>높음</td><td>전체 이미지 문맥을 패치 어텐션으로 파악</td><td>대규모 사전학습 · 복잡 장면</td></tr>
+              <tr><th scope="row">resnet18</th><td>CNN</td><td>낮음</td><td>잔차 연결·기울기 소실 해소(소량 안정)</td><td>첫 베이스라인 · CPU 실습</td></tr>
+              <tr><th scope="row">mobilenet_v3</th><td>경량 CNN</td><td>매우 낮음</td><td>Depthwise 합성곱·초고속(정확도 다소 양보)</td><td>엣지 장비 · 실시간 전처리</td></tr>
+              <tr><th scope="row">convnext</th><td>현대 CNN</td><td>중간~높음</td><td>대형 커널·높은 질감 표현(연산 증가)</td><td>미세 결함 · 산업 검사</td></tr>
+              <tr><th scope="row">vit</th><td>Transformer</td><td>높음</td><td>전역 문맥 파악(소량 데이터 과적합 주의)</td><td>대규모 사전학습 · 복잡 장면</td></tr>
             </tbody>
           </table>
         </div>
         <div class="mini-card-grid" style="margin-top:20px">
-          <div class="mini-card"><strong>실측 검증</strong><span><code>timm_backbone_benchmark.py</code>로 동일 입력 해상도에서 지연 시간과 파라미터 수를 직접 측정합니다.</span></div>
-          <div class="mini-card"><strong>실무 팁</strong><span>사전학습 가중치 없이 ViT를 소량 데이터에 학습하면 CNN보다 쉽게 과적합됩니다.</span></div>
+          <div class="mini-card"><strong>실측 검증 (추정 한계 극복)</strong><span>파라미터만 보지 말고 <code>timm_backbone_benchmark.py</code>로 실제 latency를 비교합니다.</span></div>
+          <div class="mini-card"><strong>남은 한계 → Ch.2 연결</strong><span>범용 가중치·소량 ViT 과적합 한계는 Ch.2 전이학습으로 해결합니다.</span></div>
         </div>`;
       A(tblCard, 'up', 0.16, { dur: 0.42 });
 
@@ -354,15 +354,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Feature Extraction</th><td>Head만</td><td>매우 낮음</td><td>매우 빠름</td><td>소량 데이터·CPU 검증용 기본값</td></tr>
-              <tr><th scope="row">Partial Unfreeze</th><td>상위 블록 + Head</td><td>보통</td><td>빠름</td><td>차등 학습률(1e-5 / 1e-4 / 1e-3) 권장</td></tr>
-              <tr><th scope="row">Full Fine-tuning</th><td>전체 레이어</td><td>높음</td><td>느림</td><td>강한 증강·Weight Decay·Warmup 필수</td></tr>
+              <tr><th scope="row">Feature Extraction</th><td>Head만</td><td>매우 낮음</td><td>매우 빠름</td><td>소량 과적합 해소(도메인 차 크면 표현 부족)</td></tr>
+              <tr><th scope="row">Partial Unfreeze</th><td>상위 블록 + Head</td><td>보통</td><td>빠름</td><td>특징 파괴 방지(차등 LR 1e-5/1e-4/1e-3)</td></tr>
+              <tr><th scope="row">Full Fine-tuning</th><td>전체 레이어</td><td>높음</td><td>느림</td><td>대규모 전용(증강·Warmup 필수, 위치→Ch.3)</td></tr>
             </tbody>
           </table>
         </div>
         <div class="mini-card-grid" style="margin-top:20px">
-          <div class="mini-card"><strong>도메인이 다를 때</strong><span>자연 이미지(ImageNet)와 X-ray·PCB 결함처럼 차이가 크면 상위 블록 Unfreeze가 유리합니다.</span></div>
-          <div class="mini-card"><strong>불균형 데이터</strong><span><code>hf_trainer_imbalanced.py</code>의 클래스 가중 손실과 Macro-F1 체크를 함께 사용하세요.</span></div>
+          <div class="mini-card"><strong>불균형 극복 (정상 99% vs 불량 1%)</strong><span>일반 CE 착시를 <code>hf_trainer_imbalanced.py</code> 가중 손실·Macro-F1로 보완합니다.</span></div>
+          <div class="mini-card"><strong>남은 한계 → Ch.3 연결</strong><span>이미지 분류는 결함 위치·개수를 못 주므로 Ch.3 탐지 지표·모델로 확장합니다.</span></div>
         </div>`;
       A(tblCard, 'up', 0.16, { dur: 0.42 });
 

@@ -125,10 +125,10 @@
             <tr><th scope="col" style="width:240px">원칙</th><th scope="col" style="width:360px">자주 하는 실수</th><th scope="col">안전한 해결 습관</th><th scope="col" style="width:210px">관련 챕터</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">1. 백본 재사용</th><td>수백 장 데이터로 대형 모델을 처음부터 학습해 과적합</td><td>Feature Extraction으로 시작해 점진적 Unfreeze</td><td>Ch.01 · Ch.02</td></tr>
-            <tr><th scope="row">2. 지표 기반 평가</th><td>Accuracy만 보고 불균형 탐지 모델 성능을 오판</td><td>IoU, NMS, Precision-Recall, mAP@50으로 정량 검증</td><td>Ch.03 · Ch.04</td></tr>
-            <tr><th scope="row">3. 사전 무결성 검사</th><td>깨진 라벨·잘못된 YAML 경로로 수 시간 학습 실패</td><td><code>yolo_dataset_sanity_checker.py</code>로 사전 차단</td><td>Ch.04 · Ch.05</td></tr>
-            <tr><th scope="row">4. ID 유지·관제</th><td>conf 임계값을 높여 가려진 객체의 ID가 끊김</td><td>ByteTrack 저신뢰 2차 매칭과 ROI/라인 규칙 결합</td><td>Ch.06 · Ch.07</td></tr>
+            <tr><th scope="row">1. 백본 재사용</th><td>수백 장 불량 데이터로 처음부터 학습해 심각한 과적합</td><td>Feature Extraction으로 시작해 점진적 Unfreeze·차등 LR</td><td>Ch.01 · Ch.02</td></tr>
+            <tr><th scope="row">2. 지표 기반 평가</th><td>Accuracy만 봐서 박스 위치 오차·중복 검출을 놓침</td><td>IoU·NMS·PR·mAP@50으로 정량 검증(단, mAP@50은 정밀도에 관대)</td><td>Ch.03 · Ch.04</td></tr>
+            <tr><th scope="row">3. 사전 무결성 검사</th><td>깨진 라벨·잘못된 YAML 경로로 수 시간 학습 실패</td><td><code>yolo_dataset_sanity_checker.py</code>로 사전 차단(오라벨은 사람 검수)</td><td>Ch.04 · Ch.05</td></tr>
+            <tr><th scope="row">4. ID 유지·관제</th><td>단일 프레임·SORT로 가려진 객체 ID가 끊기고 중복 계수</td><td>ByteTrack 저신뢰 2차 매칭 + ROI/라인(장기 가림은 Re-ID)</td><td>Ch.06 · Ch.07</td></tr>
           </tbody>
         </table>
       </div>`;

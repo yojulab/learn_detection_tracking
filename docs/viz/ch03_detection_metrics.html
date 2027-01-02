@@ -78,6 +78,14 @@
       </div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.03 사용 이유 및 한계 분석표">
+        <table><thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead><tbody>
+          <tr><td>다중 부품·차량·보행자 탐지 검수, 중복 박스 제거, 납품 품질(mAP) 기준 합의</td><td>Accuracy는 위치·중복 평가 불가 → IoU 채점·NMS 제거·PR/AP/mAP@50</td><td>mAP@50은 정밀 오차에 관대, 밀집 NMS 오삭제 → mAP@50:95·Ch.4 RT-DETR</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section class="card">
       <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
       <div class="links">
         <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_detection_tracking/blob/main/chapters/ch03_detection_metrics/L1_intro/01_iou_calculation.ipynb" target="_blank" rel="noopener noreferrer">📓 01 IoU (.ipynb) ↗</a>

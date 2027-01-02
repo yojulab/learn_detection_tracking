@@ -32,7 +32,7 @@
           ['Ch.04', 'YOLO 커스텀 학습과 분할', '데이터셋 YAML, Sanity Check, MLflow, Seg/RT-DETR', 'chapters/ch04_yolo_custom_seg'],
         ],
         highlights: [
-          ['평가 핵심 항목', 'IoU → NMS → TP/FP/FN 판정 → Precision-Recall 곡선 → AP → mAP@50'],
+          ['평가 핵심 항목', 'Accuracy 한계 극복: IoU → NMS → PR → mAP@50(밀집·정밀도는 보완 필요)'],
           ['실무 실패 예방', '학습 전 data.yaml과 라벨 정규화 좌표(0~1)를 자동 검사'],
         ],
         callout: '박스 1개가 "잘 맞았다"는 기준은 무엇이고, 중복 박스는 어떻게 자동으로 지울까?',
@@ -137,18 +137,18 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">IoU</th><td>교집합 ÷ 합집합 비율</td><td>박스 위치가 정답과 정밀하게 일치</td><td>정밀 치수·로봇 피킹</td></tr>
-            <tr><th scope="row">Precision</th><td>탐지한 것 중 진짜 비율</td><td>거짓 경보(FP)가 적어 피로도 감소</td><td>무인 알람·자동 정지 라인</td></tr>
-            <tr><th scope="row">Recall</th><td>실제 객체 중 찾은 비율</td><td>불량·위험 상황 누락(FN) 방지</td><td>안전모 미착용·결함 선별</td></tr>
-            <tr><th scope="row">mAP@50</th><td>IoU=0.50 기준 클래스 평균 AP</td><td>전반적인 탐지 성적표(직관적 기준)</td><td>대부분의 PoC·모델 비교</td></tr>
-            <tr><th scope="row">mAP@50:95</th><td>IoU 0.50~0.95 평균 성적</td><td>엄격한 박스 정밀도까지 종합 평가</td><td>COCO 벤치마크·최종 배포</td></tr>
+            <tr><th scope="row">IoU</th><td>교집합 ÷ 합집합 비율</td><td>위치 오차 정량화(미겹침=0 한계→GIoU)</td><td>정밀 치수·로봇 피킹</td></tr>
+            <tr><th scope="row">Precision</th><td>탐지한 것 중 진짜 비율</td><td>거짓 경보(FP) 억제(Recall 저하 주의)</td><td>무인 알람·자동 정지 라인</td></tr>
+            <tr><th scope="row">Recall</th><td>실제 객체 중 찾은 비율</td><td>결함·위험 누락(FN) 방지(FP 증가 주의)</td><td>안전모 미착용·결함 선별</td></tr>
+            <tr><th scope="row">mAP@50</th><td>IoU=0.50 클래스 평균 AP</td><td>단일 임계값 한계 극복(위치 정밀도 관대)</td><td>대부분의 PoC·모델 비교</td></tr>
+            <tr><th scope="row">mAP@50:95</th><td>IoU 0.50~0.95 평균 성적</td><td>엄격한 정밀도 평가(해석·달성 난도 높음)</td><td>COCO 벤치마크·최종 배포</td></tr>
           </tbody>
         </table>
       </div>
       <div class="mini-card-grid" style="grid-template-columns:repeat(3,1fr);margin-top:24px">
-        <div class="mini-card"><strong>conf 너무 낮으면?</strong><span>Recall은 올라가지만 오탐(FP)이 급증해 Precision이 떨어집니다.</span></div>
-        <div class="mini-card"><strong>conf 너무 높으면?</strong><span>Precision은 높지만 작은·흐린 객체를 놓쳐(FN) Recall이 떨어집니다.</span></div>
-        <div class="mini-card"><strong>IoU(NMS) 너무 높으면?</strong><span>겹치는 중복 박스가 안 지워져 같은 물체가 여러 번 잡힙니다.</span></div>
+        <div class="mini-card"><strong>conf 너무 낮으면?</strong><span>Recall↑ 대신 오탐(FP) 급증 → Precision↓(단, ByteTrack용으론 유지).</span></div>
+        <div class="mini-card"><strong>conf 너무 높으면?</strong><span>Precision↑ 대신 가림·원거리 미탐(FN)↑ → ID 끊김 위험.</span></div>
+        <div class="mini-card"><strong>NMS 한계 주의</strong><span>iou 너무 낮으면 밀집 객체 삭제, 높으면 중복 박스 잔존 → RT-DETR 검토.</span></div>
       </div>`;
       A(c, 'up', 0.12, { dur: 0.42 });
 
@@ -297,15 +297,15 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">YOLO (Detect)</th><td>BBox + 클래스</td><td>필요</td><td>가장 빠른 실시간 속도, 풍부한 생태계</td><td>작업자·차량·박스 탐지</td></tr>
-            <tr><th scope="row">YOLO-Seg</th><td>BBox + 픽셀 마스크</td><td>필요</td><td>불규칙 결함 면적·윤곽선 정밀 측정</td><td>스크래치·오염 면적 검사</td></tr>
-            <tr><th scope="row">RT-DETR</th><td>BBox + 클래스</td><td>불필요 (End-to-End)</td><td>전역 문맥 이해, 혼잡 장면 중복 억제</td><td>밀집 물류·고정밀 서버 추론</td></tr>
+            <tr><th scope="row">YOLO (Detect)</th><td>BBox + 클래스</td><td>필요</td><td>2-Stage 대비 초고속(비정형 면적 한계)</td><td>작업자·차량·박스 실시간 탐지</td></tr>
+            <tr><th scope="row">YOLO-Seg</th><td>BBox + 픽셀 마스크</td><td>필요</td><td>결함 면적·윤곽 정밀(라벨·연산 비용↑)</td><td>스크래치·오염 면적 검사</td></tr>
+            <tr><th scope="row">RT-DETR</th><td>BBox + 클래스</td><td>불필요 (End-to-End)</td><td>NMS 오삭제 해소(엣지 배포엔 무거움)</td><td>밀집 물류·고정밀 서버 추론</td></tr>
           </tbody>
         </table>
       </div>
       <div class="mini-card-grid" style="grid-template-columns:repeat(2,1fr);margin-top:24px">
-        <div class="mini-card"><strong>MLflow 실험 추적</strong><span><code>yolo_mlflow_trainer.py</code>로 하이퍼파라미터·mAP 곡선·최적 가중치를 버전별로 비교하세요.</span></div>
-        <div class="mini-card"><strong>성능 확장 전략</strong><span>먼저 YOLO-n/s로 빠르게 검증한 뒤, 면적이 필요하면 Seg로, 혼잡 씬 중복이 심하면 RT-DETR로 비교합니다.</span></div>
+        <div class="mini-card"><strong>MLflow 실험 추적 (재현 한계 극복)</strong><span>수동 폴더명 대신 파라미터·mAP를 SQLite 기록(운영은 원격 DB 전환).</span></div>
+        <div class="mini-card"><strong>남은 한계 → Ch.5 연결</strong><span>정지 프레임 추론은 시간축 ID가 없으므로 Ch.5 비디오 MOT로 확장합니다.</span></div>
       </div>`;
       A(c, 'up', 0.12, { dur: 0.42 });
 

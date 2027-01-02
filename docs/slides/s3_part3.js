@@ -34,7 +34,7 @@
         ],
         highlights: [
           ['트래킹 핵심 원리', '예측(Kalman) → 매칭(Hungarian) → 상태 갱신(Update) 무한 반복'],
-          ['현업 관제 가치', '고유 ID가 있어야 중복 없는 물량 카운팅과 위험구역 침입 경보가 가능'],
+          ['현업 관제 가치', '단일 탐지 중복·SORT 가림 탈락 해결 → 정확한 물량 카운팅·ROI 침입 경보'],
         ],
         callout: '사람이 잠깐 기둥 뒤에 가려졌다가 다시 나와도 어떻게 "같은 사람(ID)"임을 알아볼까?',
         abbr: [['MOT', 'Multi-Object Tracking'], ['ROI', 'Region of Interest'], ['ReID', 'Re-Identification']],
@@ -150,8 +150,8 @@
         </table>
       </div>
       <div class="mini-card-grid" style="grid-template-columns:repeat(2,1fr);margin-top:24px">
-        <div class="mini-card"><strong>실측 프로파일링</strong><span><code>threshold_fps_profiler.py</code>로 여러 (conf, iou) 조합의 박스 수와 처리 시간을 자동 비교하세요.</span></div>
-        <div class="mini-card"><strong>ByteTrack 연동 팁</strong><span>탐지기가 낮은 점수 박스도 버리지 않고 넘겨주어야 ByteTrack 2차 매칭이 위력을 발휘합니다.</span></div>
+        <div class="mini-card"><strong>실측 프로파일링 (기본값 한계 극복)</strong><span><code>threshold_fps_profiler.py</code>로 (conf, iou)별 박스 수·FPS 균형을 찾습니다.</span></div>
+        <div class="mini-card"><strong>남은 한계 → Ch.6 연결</strong><span>임계값만으론 가림 ID Switch를 못 막아 ByteTrack 2차 매칭이 필수입니다.</span></div>
       </div>`;
       A(c, 'up', 0.12, { dur: 0.42 });
 
@@ -251,8 +251,8 @@
       const left = card(el, { x: 100, y: 482, w: 840, h: 416, pad: 24 });
       left.innerHTML = `<div class="h4" style="margin-bottom:12px">SORT vs ByteTrack 결정적 차이</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>SORT (단일 임계값)</strong><span>점수가 낮은 박스를 모두 버립니다. 사람이 잠깐 가려져 점수가 0.6 → 0.25로 떨어지면 <b>트랙이 끊기고 새 ID가 발급</b>됩니다.</span></div>
-          <div class="mini-card"><strong>ByteTrack (고신뢰 + 저신뢰 2단계)</strong><span>1차에서 고신뢰 박스를 연결한 뒤, <b>남은 트랙을 저신뢰(0.1~0.5) 박스와 다시 연결</b>해 ID 유지력이 극적으로 좋아집니다.</span></div>
+          <div class="mini-card"><strong>SORT (단일 임계값 한계)</strong><span>저신뢰 가림 박스(0.6→0.25)를 버려 <b>트랙이 끊기고 ID가 바뀝니다.</b></span></div>
+          <div class="mini-card"><strong>ByteTrack (저신뢰 2차 매칭)</strong><span>고신뢰 연결 후 <b>저신뢰(0.1~0.5) 박스로 미매칭 트랙을 복원</b>(장기 가림은 ReID).</span></div>
         </div>`;
       A(left, 'up', 0.16, { dur: 0.42 });
 
@@ -298,16 +298,16 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">SORT</th><td>칼만 + 헝가리안 (고신뢰만)</td><td>매우 빠름</td><td>약함</td><td>가려짐이 적은 컨베이어·교차 없는 도로</td></tr>
-            <tr><th scope="row">ByteTrack</th><td>고신뢰 1차 + 저신뢰 2차 매칭</td><td>매우 빠름</td><td>강함</td><td>고정 CCTV 다중 작업자·물류 표준</td></tr>
-            <tr><th scope="row">BoT-SORT</th><td>ByteTrack + 카메라 보정 + ReID</td><td>보통 (GPU 권장)</td><td>매우 강함</td><td>움직이는 카메라(드론·차량)·잦은 교차</td></tr>
+            <tr><th scope="row">SORT</th><td>칼만 + 헝가리안 (고신뢰만)</td><td>매우 빠름</td><td>약함 (저신뢰 탈락)</td><td>가려짐 적은 컨베이어·단순 도로</td></tr>
+            <tr><th scope="row">ByteTrack</th><td>고신뢰 1차 + 저신뢰 2차 매칭</td><td>매우 빠름</td><td>강함 (단기 가림)</td><td>고정 CCTV 작업자·물류 표준</td></tr>
+            <tr><th scope="row">BoT-SORT</th><td>ByteTrack + GMC + ReID</td><td>보통 (연산 비용↑)</td><td>매우 강함 (장기 가림)</td><td>흔들리는 카메라·잦은 교차 현장</td></tr>
           </tbody>
         </table>
       </div>
       <div class="mini-card-grid" style="grid-template-columns:repeat(3,1fr);margin-top:24px">
-        <div class="mini-card"><strong>실무 기본 선택</strong><span>대부분의 고정 CCTV는 <b>ByteTrack</b>이 속도와 ID 유지력 균형이 가장 뛰어납니다.</span></div>
-        <div class="mini-card"><strong>ReID는 언제?</strong><span>작업자가 기둥 뒤로 2초 이상 완전히 사라졌다가 다시 나타날 때 외형 특징(옷 색 등)으로 재연결합니다.</span></div>
-        <div class="mini-card"><strong>직접 구현 검증</strong><span><code>shared/metrics_core.py</code>의 <code>MinimalSORT</code>와 <code>MinimalByteTrack</code>으로 원리를 직접 확인합니다.</span></div>
+        <div class="mini-card"><strong>실무 기본 선택</strong><span>고정 CCTV는 속도와 ID 유지 균형이 좋은 <b>ByteTrack</b>으로 먼저 시작합니다.</span></div>
+        <div class="mini-card"><strong>BoT-SORT 한계·비용</strong><span>ReID 임베딩은 연산 부담이 있어 장기 가림·카메라 이동 시에만 선택합니다.</span></div>
+        <div class="mini-card"><strong>남은 한계 → Ch.7 연결</strong><span>ID 좌표만으론 수량·침입 경보가 안 나오므로 Ch.7 공간 규칙을 결합합니다.</span></div>
       </div>`;
       A(c, 'up', 0.12, { dur: 0.42 });
 
@@ -474,8 +474,8 @@
         </table>
       </div>
       <div class="mini-card-grid" style="grid-template-columns:repeat(2,1fr);margin-top:24px">
-        <div class="mini-card"><strong>Supervision 활용</strong><span><code>supervision_zone_monitor.py</code>로 다각형 존과 라인 존 집계를 선언적으로 깔끔하게 구성합니다.</span></div>
-        <div class="mini-card"><strong>다음 단계 연결</strong><span>학습한 YOLO·트래커를 ONNX로 내보내고 FastAPI/Triton으로 서빙하면 프로덕션 배포가 완성됩니다.</span></div>
+        <div class="mini-card"><strong>Supervision (수작업 한계 극복)</strong><span>경계 엣지 케이스 처리를 줄여주나 경계 떨림은 Cooldown 보완이 필요합니다.</span></div>
+        <div class="mini-card"><strong>운영 전환 한계 → 다음 단계</strong><span>ThreadPool은 GIL 한계가 있어 실운영은 멀티프로세스·큐·ONNX 서빙으로 확장합니다.</span></div>
       </div>`;
       A(c, 'up', 0.12, { dur: 0.42 });
 

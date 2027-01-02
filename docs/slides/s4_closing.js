@@ -24,13 +24,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">어떤 백본이 빠를지 모름</th><td><b>timm 벤치마크</b></td><td>파라미터 수·추론 지연 시간을 동일 입력으로 정량 비교</td><td>${codeLinkPill('l2', 'timm_benchmark', 'chapters/ch01_vision_arch_hf/L2_practice/timm_backbone_benchmark.py')}</td></tr>
-            <tr><th scope="row">데이터가 적어 과적합됨</th><td><b>Freeze + 차등 LR</b></td><td>초기 층 표현을 보존하고 분류 헤드만 먼저 적응</td><td>${codeLinkPill('l2', 'discriminative_lr', 'chapters/ch02_transfer_finetuning/L2_practice/discriminative_lr_trainer.py')}</td></tr>
-            <tr><th scope="row">중복 박스가 3~4개씩 뜸</th><td><b>NMS + IoU 조정</b></td><td>가장 신뢰도 높은 박스만 남기고 겹치는 후보 제거</td><td>${codeLinkPill('l2', 'map50_evaluator', 'chapters/ch03_detection_metrics/L2_practice/map50_evaluator.py')}</td></tr>
-            <tr><th scope="row">YOLO 학습이 초반에 멈춤</th><td><b>데이터셋 사전 점검</b></td><td>YAML 경로·라벨 범위(0~1)·빈 파일 오류 사전 차단</td><td>${codeLinkPill('l2', 'sanity_checker', 'chapters/ch04_yolo_custom_seg/L2_practice/yolo_dataset_sanity_checker.py')}</td></tr>
-            <tr><th scope="row">FPS가 너무 낮아 끊김</th><td><b>Conf/IoU 프로파일링</b></td><td>추론 부하와 오탐·미탐 간 최적 임계값 지점 탐색</td><td>${codeLinkPill('l2', 'threshold_profiler', 'chapters/ch05_video_detection_mot/L2_practice/threshold_fps_profiler.py')}</td></tr>
-            <tr><th scope="row">잠깐 가려지면 ID가 바뀜</th><td><b>ByteTrack 2차 매칭</b></td><td>저신뢰 박스도 버리지 않고 예측 위치와 재연결</td><td>${codeLinkPill('l2', 'sort_vs_bytetrack', 'chapters/ch06_kalman_sort_bytetrack/L2_practice/sort_vs_bytetrack_compare.py')}</td></tr>
-            <tr><th scope="row">출입·침입 카운팅 필요</th><td><b>Supervision Zone/Line</b></td><td>고유 ID 궤적과 다각형 ROI·통과 선 교차 판정</td><td>${codeLinkPill('l2', 'zone_monitor', 'chapters/ch07_spatial_counting_app/L2_practice/supervision_zone_monitor.py')}</td></tr>
+            <tr><th scope="row">어떤 백본이 빠를지 모름</th><td><b>timm 벤치마크</b></td><td>파라미터 추측 한계 극복·실측 latency 비교(정확도는 Ch.2)</td><td>${codeLinkPill('l2', 'timm_benchmark', 'chapters/ch01_vision_arch_hf/L2_practice/timm_backbone_benchmark.py')}</td></tr>
+            <tr><th scope="row">소량 데이터 과적합됨</th><td><b>Freeze + 차등 LR</b></td><td>처음부터 학습 한계 극복·일반 특징 보존(위치 불가→Ch.3)</td><td>${codeLinkPill('l2', 'discriminative_lr', 'chapters/ch02_transfer_finetuning/L2_practice/discriminative_lr_trainer.py')}</td></tr>
+            <tr><th scope="row">중복 박스가 3~4개씩 뜸</th><td><b>NMS + IoU 조정</b></td><td>중복 제거·품질 채점(밀집 객체 오삭제 시 Soft-NMS/RT-DETR)</td><td>${codeLinkPill('l2', 'map50_evaluator', 'chapters/ch03_detection_metrics/L2_practice/map50_evaluator.py')}</td></tr>
+            <tr><th scope="row">YOLO 학습이 초반에 멈춤</th><td><b>데이터셋 사전 점검</b></td><td>YAML·라벨 범위 오류 차단(의미적 오라벨은 사람 검수)</td><td>${codeLinkPill('l2', 'sanity_checker', 'chapters/ch04_yolo_custom_seg/L2_practice/yolo_dataset_sanity_checker.py')}</td></tr>
+            <tr><th scope="row">FPS가 너무 낮아 끊김</th><td><b>Conf/IoU 프로파일링</b></td><td>기본값 고정 한계 극복·FPS/재현율 균형(ID는 Ch.6)</td><td>${codeLinkPill('l2', 'threshold_profiler', 'chapters/ch05_video_detection_mot/L2_practice/threshold_fps_profiler.py')}</td></tr>
+            <tr><th scope="row">가려지면 ID가 바뀜</th><td><b>ByteTrack 2차 매칭</b></td><td>SORT 저신뢰 탈락 해결(장기 가림·흔들림은 BoT-SORT)</td><td>${codeLinkPill('l2', 'sort_vs_bytetrack', 'chapters/ch06_kalman_sort_bytetrack/L2_practice/sort_vs_bytetrack_compare.py')}</td></tr>
+            <tr><th scope="row">출입·침입 카운팅 필요</th><td><b>Supervision Zone/Line</b></td><td>중복 계수 방지·위험 구역 관제(경계 떨림은 Cooldown 보완)</td><td>${codeLinkPill('l2', 'zone_monitor', 'chapters/ch07_spatial_counting_app/L2_practice/supervision_zone_monitor.py')}</td></tr>
           </tbody>
         </table>
       </div>`;

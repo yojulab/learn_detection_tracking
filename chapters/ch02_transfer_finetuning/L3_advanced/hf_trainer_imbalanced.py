@@ -24,7 +24,9 @@ from shared.model_hub import load_torchvision_or_timm_backbone
 
 def compute_class_weights(labels: torch.Tensor, num_classes: int) -> torch.Tensor:
     """역빈도 기반 클래스 가중치 텐서를 계산합니다."""
+    # clamp(min=1.0)으로 특정 클래스 샘플이 0개일 때 0으로 나누기 오류를 방지
     counts = torch.bincount(labels, minlength=num_classes).float().clamp(min=1.0)
+    # 전체 샘플 수 / (클래스 수 * 클래스 빈도): 소수 클래스에 더 큰 손실 가중치 부여
     weights = counts.sum() / (num_classes * counts)
     return weights
 
@@ -37,6 +39,7 @@ def build_balanced_loader(
 ) -> tuple[DataLoader, torch.Tensor]:
     """WeightedRandomSampler가 적용된 DataLoader와 클래스 가중치를 반환합니다."""
     class_weights = compute_class_weights(y, num_classes=num_classes)
+    # 각 샘플의 추출 확률을 해당 클래스 가중치에 비례하도록 설정 (복원 추출)
     sample_weights = class_weights[y]
     sampler = WeightedRandomSampler(
         weights=sample_weights.double().tolist(),
@@ -64,14 +67,19 @@ def main() -> None:
 
     # 심각한 클래스 불균형 시나리오: 정상 30개, 스크래치 6개, 찌그러짐 4개
     labels = torch.tensor([0] * 30 + [1] * 6 + [2] * 4, dtype=torch.long)
+    # 입력 이미지 텐서: (40, 3, 64, 64) float32
     images = torch.randn(len(labels), 3, 64, 64) * 0.3
     for idx, cls_id in enumerate(labels.tolist()):
         images[idx, cls_id] += 0.6
 
     orig_dist = dict(sorted(Counter(labels.tolist()).items()))
-    loader, class_weights = build_balanced_loader(images, labels, num_classes=num_classes, batch_size=8)
+    loader, class_weights = build_balanced_loader(
+        images, labels, num_classes=num_classes, batch_size=8
+    )
 
-    model = load_torchvision_or_timm_backbone("resnet18", pretrained=False, num_classes=num_classes)
+    model = load_torchvision_or_timm_backbone(
+        "resnet18", pretrained=False, num_classes=num_classes
+    )
     model.to(device)
     trainer_compat = WeightedHFTrainerCompat(class_weights=class_weights.to(device))
     optimizer = torch.optim.AdamW(model.parameters(), lr=5e-4)
@@ -90,6 +98,7 @@ def main() -> None:
         optimizer.step()
         losses.append(float(loss.item()))
 
+    # 원본 불균형 분포 vs 1 에폭 리샘플링 분포 비교 리포트 저장
     report = {
         "original_distribution": orig_dist,
         "sampled_distribution_1epoch": dict(sorted(sampled_counter.items())),

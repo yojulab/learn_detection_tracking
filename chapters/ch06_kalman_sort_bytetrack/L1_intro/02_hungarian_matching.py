@@ -53,8 +53,10 @@ def run_hungarian_demo(iou_threshold: float = 0.25) -> Path:
         dtype=np.float64,
     )
 
+    # IoU가 클수록 좋은 매칭이므로 비용 행렬은 cost = 1 - IoU (작을수록 우수)
     iou_mat = compute_iou_matrix(track_boxes, det_boxes)
     cost_mat = 1.0 - iou_mat
+    # 헝가리안 알고리즘으로 전체 비용 합이 최소가 되는 1:1 할당 인덱스 쌍 탐색
     row_ind, col_ind = linear_sum_assignment(cost_mat)
 
     matches: list[tuple[int, int, float]] = []
@@ -62,6 +64,7 @@ def run_hungarian_demo(iou_threshold: float = 0.25) -> Path:
     unmatched_dets = set(range(len(det_boxes)))
     for r, c in zip(row_ind, col_ind):
         iou_val = float(iou_mat[r, c])
+        # 최소 겹침 임계값(iou_threshold) 이상인 쌍만 유효 매칭으로 채택
         if iou_val >= iou_threshold:
             matches.append((int(r), int(c), iou_val))
             unmatched_tracks.discard(int(r))
@@ -77,7 +80,9 @@ def run_hungarian_demo(iou_threshold: float = 0.25) -> Path:
         for c in range(len(det_boxes)):
             tag = f"{iou_mat[r, c]:.2f}" + (" *" if (r, c) in matched_set else "")
             color = "white" if iou_mat[r, c] > 0.5 else "black"
-            ax1.text(c, r, tag, ha="center", va="center", color=color, fontsize=9, fontweight="bold")
+            ax1.text(
+                c, r, tag, ha="center", va="center", color=color, fontsize=9, fontweight="bold"
+            )
     fig.colorbar(im, ax=ax1, shrink=0.85)
 
     im2 = ax2.imshow(cost_mat, cmap="OrRd", vmin=0.0, vmax=1.0)
@@ -86,10 +91,14 @@ def run_hungarian_demo(iou_threshold: float = 0.25) -> Path:
     ax2.set_title("Cost Matrix (1 - IoU)")
     for r in range(len(track_boxes)):
         for c in range(len(det_boxes)):
-            ax2.text(c, r, f"{cost_mat[r, c]:.2f}", ha="center", va="center", color="black", fontsize=9)
+            ax2.text(
+                c, r, f"{cost_mat[r, c]:.2f}", ha="center", va="center", color="black", fontsize=9
+            )
     fig.colorbar(im2, ax=ax2, shrink=0.85)
 
-    fig.suptitle("Ch06-02 Hungarian Matching via linear_sum_assignment", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "Ch06-02 Hungarian Matching via linear_sum_assignment", fontsize=12, fontweight="bold"
+    )
     fig.tight_layout()
     fig.savefig(out_plot, dpi=120, bbox_inches="tight")
     plt.close(fig)

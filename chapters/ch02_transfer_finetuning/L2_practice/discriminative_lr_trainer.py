@@ -25,6 +25,7 @@ def make_synthetic_loader(
     batch_size: int = 8,
 ) -> DataLoader[tuple[torch.Tensor, torch.Tensor]]:
     """클래스별 평균 색상이 다른 초경량 합성 분류 데이터셋 DataLoader를 생성합니다."""
+    # 이미지 텐서 형상: (N, 3, H, W) float32
     x = torch.randn(n_samples, 3, img_size, img_size) * 0.35
     y = torch.arange(n_samples) % num_classes
     for i in range(n_samples):
@@ -40,6 +41,7 @@ def build_discriminative_optimizer(
     weight_decay: float = 1e-2,
 ) -> torch.optim.AdamW:
     """백본(fc 제외)과 분류 헤드(fc)에 서로 다른 학습률을 부여하는 AdamW를 구성합니다."""
+    # 사전학습 지식을 보존하려는 백본은 작은 LR(1e-4), 새로 학습할 헤드는 큰 LR(1e-3) 적용
     backbone_params, head_params = [], []
     for name, param in model.named_parameters():
         if not param.requires_grad:
@@ -62,7 +64,9 @@ def main() -> None:
     device = get_device("cpu")
     loader = make_synthetic_loader(n_samples=24, num_classes=4, img_size=64, batch_size=8)
 
-    model = load_torchvision_or_timm_backbone("resnet18", pretrained=False, num_classes=4).to(device)
+    model = load_torchvision_or_timm_backbone(
+        "resnet18", pretrained=False, num_classes=4
+    ).to(device)
     optimizer = build_discriminative_optimizer(model, backbone_lr=1e-4, head_lr=1e-3)
     criterion = nn.CrossEntropyLoss()
 
@@ -94,6 +98,7 @@ def main() -> None:
             f"lr(head)={optimizer.param_groups[1]['lr']:.1e}"
         )
 
+    # 에폭별 손실/정확도 추이를 JSON 로그로 저장
     out_path = OUTPUT_DIR / "ch02_discriminative_lr_history.json"
     out_path.write_text(json.dumps(history, indent=2), encoding="utf-8")
     print(f"[Ch02-L2] 학습 로그 저장 완료: {out_path}")

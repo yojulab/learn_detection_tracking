@@ -28,11 +28,13 @@ def validate_yolo_data_yaml(yaml_path: Path) -> dict[str, object]:
     if not isinstance(cfg, dict):
         raise ValueError("data.yaml 루트 구조는 dict여야 합니다.")
 
+    # Ultralytics data.yaml 필수 4개 키 확인
     required_keys = ("path", "train", "val", "names")
     missing = [k for k in required_keys if k not in cfg]
     if missing:
         raise KeyError(f"필수 키 누락: {missing}")
 
+    # path가 상대 경로이면 data.yaml 위치 기준으로 절대 경로로 해석
     ds_root = Path(str(cfg["path"]))
     if not ds_root.is_absolute():
         ds_root = (yaml_path.parent / ds_root).resolve()

@@ -38,6 +38,7 @@ def run_minimal_sort() -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_grid = out_dir / "03_minimal_sort_grid.png"
 
+    # SORT 핵심 파라미터: iou_threshold(매칭 최소 겹침), max_age(유지 수명), min_score(신뢰도 컷)
     tracker = MinimalSORT(iou_threshold=0.25, max_age=5, min_score=0.45)
     trajectories: dict[int, list[tuple[int, int]]] = defaultdict(list)
     sample_indices = {0, 12, 22, 28, 36, 46}
@@ -62,6 +63,7 @@ def run_minimal_sort() -> Path:
             for trk in tracks:
                 tid = int(trk["track_id"])
                 seen_ids.add(tid)
+                # 박스 중심점(cx, cy)을 ID별 이동 궤적에 누적
                 x1, y1, x2, y2 = trk["bbox"]
                 trajectories[tid].append((int((x1 + x2) / 2.0), int((y1 + y2) / 2.0)))
 
@@ -80,7 +82,10 @@ def run_minimal_sort() -> Path:
         suptitle=f"Ch06-03 MinimalSORT Tracking (Total Unique IDs={len(seen_ids)})",
         cols=3,
     )
-    print(f"[ch06/03] MinimalSORT 완료 | 고유 ID 수={len(seen_ids)} | IDs={sorted(seen_ids)} | {out_grid}")
+    print(
+        f"[ch06/03] MinimalSORT 완료 | 고유 ID 수={len(seen_ids)} | "
+        f"IDs={sorted(seen_ids)} | {out_grid}"
+    )
     return out_grid
 
 

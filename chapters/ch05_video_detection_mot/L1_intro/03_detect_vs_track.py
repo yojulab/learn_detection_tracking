@@ -20,7 +20,11 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from shared.config import OUTPUT_DIR, ensure_dummy_data, set_seed
-from shared.draw_utils import draw_detection_boxes, draw_tracks_and_trajectories, save_comparison_grid
+from shared.draw_utils import (
+    draw_detection_boxes,
+    draw_tracks_and_trajectories,
+    save_comparison_grid,
+)
 from shared.metrics_core import MinimalByteTrack
 
 
@@ -37,6 +41,7 @@ def compare_detect_vs_track() -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_grid = out_dir / "03_detect_vs_track.png"
 
+    # high_thresh=0.5(1단계 고신뢰 매칭), low_thresh=0.1(2단계 저신뢰 보존), max_age=10프레임
     tracker = MinimalByteTrack(high_thresh=0.5, low_thresh=0.1, iou_threshold=0.25, max_age=10)
     sample_frames = [5, 22, 35]
     detect_views: list[np.ndarray] = []
@@ -55,7 +60,7 @@ def compare_detect_vs_track() -> Path:
             if not ok:
                 break
             dets = det_by_idx.get(f_idx, [])
-            # 가림 구간(f=20..25) 시뮬레이션: 박스 순서가 섞여도 트래커는 ID 유지
+            # 박스 순서가 뒤바뀌면 Stateless Detect는 번호가 바뀌지만 트래커는 IoU로 ID 유지
             ordered_dets = list(reversed(dets)) if f_idx >= 20 else dets
             boxes = np.array([d["bbox"] for d in ordered_dets], dtype=np.float64).reshape(-1, 4)
             scores = np.array([d["score"] for d in ordered_dets], dtype=np.float64)

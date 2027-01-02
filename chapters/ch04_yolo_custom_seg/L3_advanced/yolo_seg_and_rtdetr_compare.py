@@ -20,11 +20,12 @@ from shared.model_hub import load_yolo_model
 
 def profile_ultralytics_task(task: str, image: np.ndarray, imgsz: int = 128) -> dict[str, Any]:
     """Ultralytics 모델(seg / rtdetr)의 파라미터 수와 단일 이미지 CPU 추론 시간을 측정합니다."""
+    # task="seg": 인스턴스 분할(Polygon 마스크), task="rtdetr": Transformer 기반 종단간 탐지
     model = load_yolo_model(task)
     nn_model = getattr(model, "model", None)
     params = sum(p.numel() for p in nn_model.parameters()) if nn_model is not None else 0
 
-    # Warmup 1회 후 본 측정
+    # Warmup 1회로 초기 초기화 지연을 제거한 뒤 본 추론 지연시간(ms) 측정
     _ = model.predict(source=image, imgsz=imgsz, device="cpu", verbose=False)
     t0 = time.perf_counter()
     results = model.predict(source=image, imgsz=imgsz, device="cpu", verbose=False)
@@ -32,6 +33,7 @@ def profile_ultralytics_task(task: str, image: np.ndarray, imgsz: int = 128) -> 
 
     res = results[0]
     n_boxes = len(res.boxes) if res.boxes is not None else 0
+    # 분할 모델만 res.masks 속성에 픽셀 단위 마스크 텐서를 채워 반환
     has_masks = getattr(res, "masks", None) is not None
     return {
         "task": task,
@@ -45,6 +47,7 @@ def profile_ultralytics_task(task: str, image: np.ndarray, imgsz: int = 128) -> 
 
 def main() -> None:
     set_seed(42)
+    # 합성 BGR 이미지: (H=128, W=128, C=3) uint8
     dummy_img = np.full((128, 128, 3), 50, dtype=np.uint8)
     dummy_img[20:90, 25:80] = (60, 200, 90)
 

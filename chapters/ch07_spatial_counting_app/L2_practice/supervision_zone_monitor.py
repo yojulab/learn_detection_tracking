@@ -63,12 +63,17 @@ def run_supervision_monitor() -> tuple[Path, Path]:
             tracks = tracker.update(boxes, scores)
 
             if tracks:
+                # supervision.Detections 표준 dtype:
+                # xyxy/confidence=float32, class_id/tracker_id=int32
                 xyxy = np.array([t["bbox"] for t in tracks], dtype=np.float32)
                 conf = np.array([t["score"] for t in tracks], dtype=np.float32)
                 cls_id = np.zeros(len(tracks), dtype=np.int32)
                 trk_id = np.array([t["track_id"] for t in tracks], dtype=np.int32)
-                sv_dets = sv.Detections(xyxy=xyxy, confidence=conf, class_id=cls_id, tracker_id=trk_id)
+                sv_dets = sv.Detections(
+                    xyxy=xyxy, confidence=conf, class_id=cls_id, tracker_id=trk_id
+                )
 
+                # PolygonZone은 구역 내 체류 여부 불리언 배열, LineZone은 IN/OUT 교차 배열을 반환
                 in_poly = poly_zone.trigger(detections=sv_dets)
                 crossed_in, crossed_out = line_zone.trigger(detections=sv_dets)
                 occ = int(np.sum(in_poly))
@@ -76,7 +81,12 @@ def run_supervision_monitor() -> tuple[Path, Path]:
                 if occ > 0:
                     zone_ids = [int(trk_id[i]) for i, flag in enumerate(in_poly) if flag]
                     events.append(
-                        {"frame_idx": f_idx, "type": "ZONE_OCCUPANCY", "count": occ, "track_ids": zone_ids}
+                        {
+                            "frame_idx": f_idx,
+                            "type": "ZONE_OCCUPANCY",
+                            "count": occ,
+                            "track_ids": zone_ids,
+                        }
                     )
                 for i, flag in enumerate(crossed_in):
                     if flag:

@@ -22,7 +22,9 @@ from shared.config import OUTPUT_DIR, ensure_dummy_data, set_seed
 from shared.metrics_core import nms_numpy
 
 
-def _build_candidates(frame_dets: list[dict], rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+def _build_candidates(
+    frame_dets: list[dict], rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
     """프레임 탐지마다 중복 후보 2개를 추가해 NMS 부하를 현실적으로 재현합니다."""
     boxes: list[list[float]] = []
     scores: list[float] = []
@@ -31,6 +33,7 @@ def _build_candidates(frame_dets: list[dict], rng: np.random.Generator) -> tuple
         sc = float(det["score"])
         boxes.append([x1, y1, x2, y2])
         scores.append(sc)
+        # 실제 탐지기 출력처럼 원본 좌우(-4, +5px)에 낮은 신뢰도의 중복 후보 박스를 생성
         for delta in (-4, 5):
             jitter = int(rng.integers(-2, 3))
             boxes.append([x1 + delta, y1 + jitter, x2 + delta, y2 + jitter])
@@ -45,6 +48,7 @@ def run_profiler(repeats: int = 20) -> tuple[Path, Path]:
     frames = json.loads((dummy_dir / "frame_detections.json").read_text(encoding="utf-8"))
     out_dir = OUTPUT_DIR / "ch05"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 운영 튜닝용 정량 테이블을 CSV(기계 가독)와 Markdown(문서 리포트) 두 형식으로 저장
     csv_path = out_dir / "ch05_threshold_profile.csv"
     md_path = out_dir / "ch05_threshold_profile.md"
 

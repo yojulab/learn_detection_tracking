@@ -26,6 +26,7 @@ def main() -> None:
     project_dir = OUTPUT_DIR / "yolo_runs"
 
     model = load_yolo_model("detect")
+    # workers=0: 멀티프로세싱 충돌 방지, amp=False: CPU 환경 안전 실행, plots=False: 속도 우선
     results = model.train(
         data=str(data_yaml),
         epochs=1,
@@ -38,8 +39,9 @@ def main() -> None:
         verbose=False,
         project=str(project_dir),
         name="ch04_minimal",
-        exist_ok=True,
+        exist_ok=True,  # 동일 이름 폴더가 있어도 덮어쓰기 허용
     )
+    # 가중치(weights/best.pt, last.pt)와 학습 로그가 저장된 실행 디렉터리 출력
     save_dir = getattr(results, "save_dir", project_dir / "ch04_minimal")
     print(f"[Ch04-03] 1 Epoch CPU 학습 완료 | save_dir={save_dir}")
 

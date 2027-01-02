@@ -23,6 +23,7 @@ from shared.model_hub import load_torchvision_or_timm_backbone
 # %%
 def apply_unfreeze_stage(model: nn.Module, unfrozen_prefixes: tuple[str, ...]) -> tuple[int, int]:
     """지정된 접두사 레이어만 학습 가능하게 설정하고 (전체, 학습가능) 파라미터 수를 반환합니다."""
+    # 상위 레이어부터 순차 해제해 도메인 적응력과 과적합 방지 사이의 균형을 조절
     for name, param in model.named_parameters():
         param.requires_grad = any(name.startswith(prefix) for prefix in unfrozen_prefixes)
     total = sum(p.numel() for p in model.parameters())
@@ -34,6 +35,7 @@ def main() -> None:
     set_seed(42)
     model = load_torchvision_or_timm_backbone("resnet18", pretrained=False, num_classes=4)
 
+    # 점진적 Unfreezing 단계 정의: 빈 문자열("")은 모든 파라미터 해제(Full Fine-tuning)
     stages = [
         ("Stage 1: head only", ("fc.",)),
         ("Stage 2: layer4 + head", ("layer4.", "fc.")),

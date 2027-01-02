@@ -32,11 +32,14 @@ def _load_fallback_detections(json_path: Path) -> dict[int, list[dict]]:
     return {int(item["frame_idx"]): list(item["detections"]) for item in raw}
 
 
-def _extract_yolo_boxes(result: object) -> tuple[list[list[float]], list[float], list[str], list[int]]:
+def _extract_yolo_boxes(
+    result: object,
+) -> tuple[list[list[float]], list[float], list[str], list[int]]:
     """Ultralytics Results 객체에서 박스/신뢰도/라벨/클래스 ID를 추출합니다."""
     boxes_obj = getattr(result, "boxes", None)
     if boxes_obj is None or len(boxes_obj) == 0:
         return [], [], [], []
+    # YOLO Boxes.xyxy 텐서: (N, 4) 픽셀 좌표 [x1, y1, x2, y2], GPU일 수 있으므로 .cpu().numpy()
     xyxy = boxes_obj.xyxy.cpu().numpy().tolist()
     confs = boxes_obj.conf.cpu().numpy().tolist()
     cls_ids = [int(c) for c in boxes_obj.cls.cpu().numpy().tolist()]
@@ -54,6 +57,7 @@ def run_video_detection(max_frames: int = 48, conf_thresh: float = 0.25) -> dict
     det_json = dummy_dir / "frame_detections.json"
     out_dir = OUTPUT_DIR / "ch05"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 시각화 영상(MP4)과 대표 프레임 비교 그리드(PNG) 출력 경로
     out_mp4 = out_dir / "01_video_yolo_out.mp4"
     out_grid = out_dir / "01_video_yolo_grid.png"
 
@@ -62,6 +66,7 @@ def run_video_detection(max_frames: int = 48, conf_thresh: float = 0.25) -> dict
 
     yolo_model = None
     try:
+        # 오프라인 환경에서는 가중치 미학습 yolo11n.yaml 구조를 로드
         yolo_model = load_yolo_model(task="detect")
         print("[ch05/01] YOLO 모델 로드 완료 (오프라인 yolo11n.yaml)")
     except Exception as exc:
@@ -71,6 +76,7 @@ def run_video_detection(max_frames: int = 48, conf_thresh: float = 0.25) -> dict
     if not cap.isOpened():
         raise RuntimeError(f"비디오 열기 실패: {video_path}")
 
+    # 원본 영상의 FPS/해상도를 그대로 유지해 출력 VideoWriter를 초기화
     fps = cap.get(cv2.CAP_PROP_FPS) or 12.0
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -102,6 +108,7 @@ def run_video_detection(max_frames: int = 48, conf_thresh: float = 0.25) -> dict
                     boxes, scores, labels, cls_ids = _extract_yolo_boxes(results[0])
                     yolo_boxes_total += len(boxes)
 
+            # YOLO 추론 박스가 0개이면 사전 생성한 frame_detections.json으로 자동 폴백
             if not boxes:
                 source = "fallback"
                 fallback_frames += 1
@@ -113,7 +120,9 @@ def run_video_detection(max_frames: int = 48, conf_thresh: float = 0.25) -> dict
                         labels.append(cname)
                         cls_ids.append(class_to_id.get(cname, 0))
 
-            vis = draw_detection_boxes(frame, boxes, labels=labels, scores=scores, class_ids=cls_ids)
+            vis = draw_detection_boxes(
+                frame, boxes, labels=labels, scores=scores, class_ids=cls_ids
+            )
             cv2.putText(
                 vis,
                 f"F:{processed:02d} n={len(boxes)} ({source})",

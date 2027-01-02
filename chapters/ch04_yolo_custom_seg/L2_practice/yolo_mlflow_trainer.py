@@ -22,6 +22,7 @@ def _extract_numeric_metrics(results: Any) -> dict[str, float]:
     out: dict[str, float] = {}
     for key, val in raw.items():
         if isinstance(val, (int, float)):
+            # MLflow 메트릭 키 허용 문자에 맞추기 위해 괄호·슬래시를 치환
             safe_key = str(key).replace("(", "_").replace(")", "").replace("/", "_")
             out[safe_key] = float(val)
     return out
@@ -31,6 +32,7 @@ def main() -> None:
     set_seed(42)
     ensure_dummy_data()
     data_yaml = DUMMY_DIR / "yolo_mini_dataset" / "data.yaml"
+    # 별도 서버 없이 로컬 SQLite DB(output/mlflow/mlflow.db)에 실험 메타데이터 기록
     tracking_uri, artifact_uri = get_mlflow_sqlite_uri()
 
     mlflow.set_tracking_uri(tracking_uri)
@@ -47,6 +49,7 @@ def main() -> None:
         "device": "cpu",
     }
 
+    # run 컨텍스트 내부에서 하이퍼파라미터 -> 학습 -> 메트릭을 한 세트로 로깅
     with mlflow.start_run(run_name="yolo11n_mini_1ep") as run:
         mlflow.log_params(params)
         model = load_yolo_model("detect")

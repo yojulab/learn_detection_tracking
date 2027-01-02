@@ -50,6 +50,7 @@ def run_kalman_smoothing() -> Path:
 
     gt, obs = simulate_noisy_trajectory(n_steps=40)
     half_w, half_h = 18.0, 22.0
+    # 초기 관측 중심점(obs[0]) 주변에 xyxy 박스를 구성해 칼만 트래커 초기화
     tracker = KalmanBoxTracker2D(
         [obs[0, 0] - half_w, obs[0, 1] - half_h, obs[0, 0] + half_w, obs[0, 1] + half_h],
         track_id=1,
@@ -58,13 +59,16 @@ def run_kalman_smoothing() -> Path:
     est_pts = [obs[0]]
     pred_pts = [obs[0]]
     for i in range(1, len(obs)):
+        # 1) Predict: 이전 속도 모델로 현재 프레임 위치 사전 예측
         pred_box = tracker.predict()
         pred_pts.append([(pred_box[0] + pred_box[2]) / 2.0, (pred_box[1] + pred_box[3]) / 2.0])
+        # 2) Update: 노이즈 섞인 관측치(obs[i])와 칼만 이득(K)을 이용해 상태 보정
         ox, oy = obs[i]
         tracker.update([ox - half_w, oy - half_h, ox + half_w, oy + half_h], score=0.9)
         upd_box = tracker.get_bbox()
         est_pts.append([(upd_box[0] + upd_box[2]) / 2.0, (upd_box[1] + upd_box[3]) / 2.0])
 
+    # 유클리드 위치 오차 RMSE 비교 (관측 노이즈 대비 칼만 보정 후 오차 감소 확인)
     pred_arr = np.asarray(pred_pts)
     est_arr = np.asarray(est_pts)
     obs_rmse = float(np.sqrt(np.mean(np.sum((obs - gt) ** 2, axis=1))))
@@ -73,7 +77,12 @@ def run_kalman_smoothing() -> Path:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2))
     ax1.plot(gt[:, 0], gt[:, 1], "k-", linewidth=2.0, label="Ground Truth")
     ax1.scatter(
-        obs[:, 0], obs[:, 1], c="#e67e22", s=24, alpha=0.75, label=f"Noisy Obs (RMSE={obs_rmse:.2f})"
+        obs[:, 0],
+        obs[:, 1],
+        c="#e67e22",
+        s=24,
+        alpha=0.75,
+        label=f"Noisy Obs (RMSE={obs_rmse:.2f})",
     )
     ax1.plot(pred_arr[:, 0], pred_arr[:, 1], "--", color="#7f8c8d", alpha=0.7, label="Predict Step")
     ax1.plot(
@@ -92,14 +101,22 @@ def run_kalman_smoothing() -> Path:
 
     steps = np.arange(len(gt))
     ax2.plot(steps, np.linalg.norm(obs - gt, axis=1), color="#e67e22", alpha=0.8, label="Obs Error")
-    ax2.plot(steps, np.linalg.norm(est_arr - gt, axis=1), color="#2980b9", linewidth=2.0, label="KF Error")
+    ax2.plot(
+        steps,
+        np.linalg.norm(est_arr - gt, axis=1),
+        color="#2980b9",
+        linewidth=2.0,
+        label="KF Error",
+    )
     ax2.set_title("Position Error Over Time")
     ax2.set_xlabel("Frame Step")
     ax2.set_ylabel("Euclidean Error (px)")
     ax2.legend(fontsize=8)
     ax2.grid(True, linestyle="--", alpha=0.35)
 
-    fig.suptitle("Ch06-01 Kalman Filter 2D Predict/Update Smoothing", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "Ch06-01 Kalman Filter 2D Predict/Update Smoothing", fontsize=12, fontweight="bold"
+    )
     fig.tight_layout()
     fig.savefig(out_plot, dpi=120, bbox_inches="tight")
     plt.close(fig)

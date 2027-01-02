@@ -39,6 +39,7 @@ def render_trajectories(max_len: int = 30) -> Path:
     out_png = out_dir / "01_trajectory_snapshot.png"
 
     tracker = MinimalByteTrack(high_thresh=0.5, low_thresh=0.1, iou_threshold=0.25, max_age=12)
+    # deque(maxlen=max_len): 최근 max_len개 프레임 좌표만 유지해 메모리 무한 증가를 방지
     trajectories: dict[int, deque[tuple[int, int]]] = defaultdict(lambda: deque(maxlen=max_len))
     last_frame: np.ndarray | None = None
     last_tracks: list[dict] = []

@@ -37,7 +37,9 @@ def build_preprocess(img_size: int = 128) -> transforms.Compose:
     return transforms.Compose(
         [
             transforms.Resize((img_size, img_size)),
+            # HWC uint8 [0, 255] -> CHW float32 [0.0, 1.0] 텐서 변환
             transforms.ToTensor(),
+            # 사전학습 백본(ImageNet)의 채널별 평균·표준편차로 분포 정렬
             transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
         ]
     )
@@ -52,6 +54,7 @@ def predict_topk(
     """단일 배치 텐서에 대해 Softmax Top-K 결과를 반환합니다."""
     model.eval()
     with torch.no_grad():
+        # tensor: (1, 3, H, W) -> logits: (1, num_classes) -> 확률 분포 (num_classes,)
         probs = torch.softmax(model(tensor), dim=-1)[0]
     k = min(top_k, len(class_names))
     values, indices = torch.topk(probs, k=k)
@@ -71,12 +74,16 @@ def main() -> None:
     device = get_device("cpu")
     img = load_or_create_image(path=None, size=128)
     preprocess = build_preprocess(img_size=128)
+    # unsqueeze(0)으로 배치 차원을 추가해 (C, H, W) -> (1, C, H, W) 형상으로 맞춤
     batch = preprocess(img).unsqueeze(0).to(device)
 
-    model = load_torchvision_or_timm_backbone("resnet18", pretrained=False, num_classes=len(CLASS_NAMES))
+    model = load_torchvision_or_timm_backbone(
+        "resnet18", pretrained=False, num_classes=len(CLASS_NAMES)
+    )
     model.to(device)
     topk = predict_topk(model, batch, CLASS_NAMES, top_k=3)
 
+    # Downstream 서비스 연동을 위한 구조화된 Top-K JSON 리포트
     payload = {
         "model": "resnet18",
         "pretrained": False,

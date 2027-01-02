@@ -43,6 +43,7 @@ def analyze_tp_fp_fn(
 
     for cid in sorted(classes):
         preds = sorted(pred_by_cls[cid], key=lambda d: float(d["score"]), reverse=True)
+        # 동일 정답(GT) 박스에 2개 이상 예측이 중복 매칭되지 않도록 플래그 배열 관리
         matched = {
             img_id: [False] * len(boxes) for img_id, boxes in gt_by_cls_img[cid].items()
         }
@@ -51,6 +52,7 @@ def analyze_tp_fp_fn(
             img_id = str(pr["image_id"])
             gt_boxes = gt_by_cls_img[cid].get(img_id, [])
             if not gt_boxes:
+                # 해당 이미지에 같은 클래스 GT가 전혀 없는 배경 오탐
                 fp += 1
                 fp_details.append({"reason": "no_gt_in_image", **pr})
                 continue
@@ -60,17 +62,25 @@ def analyze_tp_fp_fn(
                 matched[img_id][best_idx] = True
                 tp += 1
             else:
+                # 이미 다른 예측이 선점(duplicate_match)했거나 IoU가 기준 미달(low_iou)인 오탐
                 fp += 1
                 reason = "duplicate_match" if ious[best_idx] >= iou_threshold else "low_iou"
-                fp_details.append({"reason": reason, "best_iou": round(float(ious[best_idx]), 4), **pr})
+                fp_details.append(
+                    {"reason": reason, "best_iou": round(float(ious[best_idx]), 4), **pr}
+                )
 
+        # 끝까지 매칭되지 않은 GT 박스는 모두 미탐(FN)으로 집계
         fn = 0
         for img_id, flags in matched.items():
             for g_idx, hit in enumerate(flags):
                 if not hit:
                     fn += 1
                     fn_details.append(
-                        {"image_id": img_id, "category_id": cid, "bbox": gt_by_cls_img[cid][img_id][g_idx]}
+                        {
+                            "image_id": img_id,
+                            "category_id": cid,
+                            "bbox": gt_by_cls_img[cid][img_id][g_idx],
+                        }
                     )
 
         prec = tp / max(1, tp + fp)
@@ -94,10 +104,12 @@ def analyze_tp_fp_fn(
 
 
 def main() -> None:
+    # 더미 평가용 JSON이 없으면 자동 생성
     ensure_dummy_data()
     targets = json.loads((DUMMY_DIR / "gt_eval_targets.json").read_text(encoding="utf-8"))
     preds = json.loads((DUMMY_DIR / "gt_eval_preds.json").read_text(encoding="utf-8"))
 
+    # 클래스별 TP/FP/FN과 원인별 오탐/미탐 목록을 JSON 리포트로 저장
     report = analyze_tp_fp_fn(preds, targets, iou_threshold=0.5)
     out_path = OUTPUT_DIR / "ch03_error_breakdown.json"
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")

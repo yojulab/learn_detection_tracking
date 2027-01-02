@@ -24,11 +24,14 @@ from shared.model_hub import load_yolo_model
 def main() -> None:
     set_seed(42)
     ensure_dummy_data()
+    # 128x128 합성 검증 이미지 경로
     sample_img = DUMMY_DIR / "yolo_mini_dataset" / "images" / "val" / "val_00.jpg"
     if not sample_img.exists():
         raise FileNotFoundError(f"더미 이미지가 없습니다: {sample_img}")
 
+    # 오프라인 안전: weights 미지정 시 yolo11n.yaml 아키텍처로 초기화
     model = load_yolo_model("detect")
+    # imgsz: 추론 입력 해상도, conf: 신뢰도 하한(미학습 모델이므로 0.05로 완화), device: CPU
     results = model.predict(
         source=str(sample_img),
         imgsz=128,
@@ -40,6 +43,7 @@ def main() -> None:
     n_boxes = len(res.boxes) if res.boxes is not None else 0
     print(f"[Ch04-01] image={sample_img.name} | shape={res.orig_shape} | detections={n_boxes}")
 
+    # res.plot()은 BGR numpy 배열에 탐지 박스와 라벨을 그린 이미지를 반환
     out_path = OUTPUT_DIR / "ch04_yolo_basic_preview.jpg"
     plotted = res.plot()
     cv2.imwrite(str(out_path), plotted)

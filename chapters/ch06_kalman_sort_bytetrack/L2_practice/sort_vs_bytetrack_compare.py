@@ -82,6 +82,8 @@ def run_comparison() -> tuple[Path, Path]:
     out_json = out_dir / "sort_vs_bytetrack_report.json"
     out_plot = out_dir / "sort_vs_bytetrack_compare.png"
 
+    # 가림 구간(f=20..25): worker의 score가 0.25로 낮아져
+    # SORT(min_score=0.45)는 탐지를 버리지만 ByteTrack(low_thresh=0.1)은 2단계 매칭으로 ID를 유지
     sort_res = _evaluate_tracker(MinimalSORT(iou_threshold=0.25, max_age=5, min_score=0.45), frames)
     bt_res = _evaluate_tracker(
         MinimalByteTrack(high_thresh=0.5, low_thresh=0.1, iou_threshold=0.25, max_age=10),
@@ -92,7 +94,9 @@ def run_comparison() -> tuple[Path, Path]:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.2))
     ax1.axvspan(20, 25, color="#f39c12", alpha=0.2, label="Occlusion (f=20..25)")
     ax1.plot(frame_indices, sort_res["active_per_frame"], "o-", markersize=3, label="MinimalSORT")
-    ax1.plot(frame_indices, bt_res["active_per_frame"], "s--", markersize=3, label="MinimalByteTrack")
+    ax1.plot(
+        frame_indices, bt_res["active_per_frame"], "s--", markersize=3, label="MinimalByteTrack"
+    )
     ax1.set_xlabel("Frame Index")
     ax1.set_ylabel("Active Tracks")
     ax1.set_title("Active Track Count Over Time")
@@ -100,7 +104,11 @@ def run_comparison() -> tuple[Path, Path]:
     ax1.grid(True, linestyle="--", alpha=0.35)
 
     metrics = ["Unique IDs", "ID Switches", "Occ Retention (%)"]
-    sort_vals = [sort_res["unique_ids"], sort_res["id_switches"], sort_res["occlusion_retention"] * 100.0]
+    sort_vals = [
+        sort_res["unique_ids"],
+        sort_res["id_switches"],
+        sort_res["occlusion_retention"] * 100.0,
+    ]
     bt_vals = [bt_res["unique_ids"], bt_res["id_switches"], bt_res["occlusion_retention"] * 100.0]
     x = np.arange(len(metrics))
     w = 0.35
@@ -112,7 +120,9 @@ def run_comparison() -> tuple[Path, Path]:
     ax2.grid(True, axis="y", linestyle="--", alpha=0.35)
 
     fig.suptitle(
-        "Ch06-L2 MinimalSORT vs MinimalByteTrack (Occlusion Analysis)", fontsize=12, fontweight="bold"
+        "Ch06-L2 MinimalSORT vs MinimalByteTrack (Occlusion Analysis)",
+        fontsize=12,
+        fontweight="bold",
     )
     fig.tight_layout()
     fig.savefig(out_plot, dpi=120, bbox_inches="tight")

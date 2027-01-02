@@ -26,15 +26,18 @@ from shared.metrics_core import compute_pr_ap
 
 # %%
 def main() -> None:
+    # tp_flags: 1=정탐(TP), 0=오탐(FP), scores: 모델 신뢰도, num_gt: 전체 정답 객체 수
     tp_flags = [1, 1, 0, 1, 0, 1, 0, 1]
     scores = [0.95, 0.90, 0.85, 0.80, 0.72, 0.65, 0.50, 0.42]
     num_gt = 6
 
+    # 신뢰도 내림차순 누적 TP/FP로 Precision·Recall 곡선과 AP(곡선 아래 면적) 계산
     precisions, recalls, ap = compute_pr_ap(tp_flags, scores, num_gt=num_gt)
     print(f"[Ch03-03] num_gt={num_gt} | preds={len(tp_flags)} | AP={ap:.4f}")
     for i, (r, p) in enumerate(zip(recalls, precisions), start=1):
         print(f"  rank={i} Recall={r:.4f} Precision={p:.4f}")
 
+    # PR 곡선을 시각화해 output/ch03_pr_curve.png로 저장 (Agg 백엔드 헤드리스 안전)
     fig, ax = plt.subplots(figsize=(6.0, 4.5))
     ax.plot(recalls, precisions, marker="o", linewidth=2, color="#1f77b4", label=f"AP = {ap:.4f}")
     ax.fill_between(recalls, precisions, alpha=0.15, color="#1f77b4")

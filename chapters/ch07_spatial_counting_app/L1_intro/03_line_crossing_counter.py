@@ -27,6 +27,7 @@ from shared.metrics_core import MinimalByteTrack
 # %%
 def _signed_side(p1: tuple[int, int], p2: tuple[int, int], pt: tuple[float, float]) -> float:
     """직선(p1->p2) 기준 점 pt의 외적 부호를 반환합니다."""
+    # 2D 외적(Cross Product): 양수/음수로 점이 선분의 어느 쪽에 위치하는지 판별
     return (p2[0] - p1[0]) * (pt[1] - p1[1]) - (p2[1] - p1[1]) * (pt[0] - p1[0])
 
 
@@ -86,7 +87,9 @@ def run_line_crossing() -> tuple[Path, Path]:
                 prev_side[tid] = side
 
             if f_idx in sample_indices:
-                vis = draw_line_zone(frame, line_p1, line_p2, in_count=in_count, out_count=out_count)
+                vis = draw_line_zone(
+                    frame, line_p1, line_p2, in_count=in_count, out_count=out_count
+                )
                 vis = draw_tracks_and_trajectories(vis, tracks)
                 grid_images.append(vis)
                 grid_titles.append(f"F:{f_idx:02d} IN:{in_count} OUT:{out_count}")

@@ -38,6 +38,7 @@ def run_polygon_intrusion() -> tuple[Path, Path]:
     out_grid = out_dir / "02_roi_intrusion_grid.png"
     out_json = out_dir / "02_roi_intrusion_events.json"
 
+    # 위험 구역(ROI) 다각형 꼭짓점 좌표 (시계 방향 픽셀 좌표, int32 배열)
     polygon = [(110, 75), (235, 75), (235, 195), (110, 195)]
     poly_np = np.array(polygon, dtype=np.int32)
 
@@ -68,10 +69,11 @@ def run_polygon_intrusion() -> tuple[Path, Path]:
                 tid = int(trk["track_id"])
                 x1, y1, x2, y2 = trk["bbox"]
                 anchor = (float((x1 + x2) / 2.0), float(y2))
-                # >= 0: 내부 또는 경계 위
+                # measureDist=False: +1(내부), 0(경계), -1(외부) 반환 -> >=0이면 구역 안
                 dist = cv2.pointPolygonTest(poly_np, anchor, False)
                 if dist >= 0:
                     inside_now.add(tid)
+                    # 직전 프레임에 없었는데 현재 들어왔으면 ENTER 이벤트 1회 기록
                     if tid not in inside_prev:
                         events.append(
                             {
@@ -81,6 +83,7 @@ def run_polygon_intrusion() -> tuple[Path, Path]:
                                 "anchor": anchor,
                             }
                         )
+            # 직전 프레임에 있었는데 현재 나간 ID는 EXIT 이벤트로 기록
             for tid in inside_prev - inside_now:
                 events.append({"frame_idx": f_idx, "track_id": tid, "event": "EXIT"})
             inside_prev = inside_now

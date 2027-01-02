@@ -25,6 +25,7 @@ from shared.metrics_core import MinimalByteTrack
 
 def _write_botsort_yaml(path: Path) -> dict:
     """BoT-SORT 커스텀 설정 YAML을 생성하고 파싱된 딕셔너리를 반환합니다."""
+    # Ultralytics BoT-SORT 주요 파라미터: GMC(카메라 움직임 보정) + Re-ID(외관 임베딩 재식별)
     cfg = {
         "tracker_type": "botsort",
         "track_high_thresh": 0.5,
@@ -44,6 +45,7 @@ def _write_botsort_yaml(path: Path) -> dict:
 
 def _estimate_gmc_shift(prev_gray: np.ndarray, curr_gray: np.ndarray) -> tuple[float, float]:
     """두 연속 그레이 프레임 간 카메라 전역 이동량(dx, dy)을 위상 상관으로 추정합니다."""
+    # cv2.phaseCorrelate 입력은 float32 2D 그레이스케일 배열 필요
     (dx, dy), _ = cv2.phaseCorrelate(np.float32(prev_gray), np.float32(curr_gray))
     return float(dx), float(dy)
 
@@ -52,12 +54,14 @@ def _extract_hsv_embedding(frame_bgr: np.ndarray, bbox: list[float]) -> np.ndarr
     """바운딩박스 크롭 영역의 정규화된 HSV 색상 히스토그램을 Re-ID 임베딩으로 추출합니다."""
     h, w = frame_bgr.shape[:2]
     x1, y1, x2, y2 = [int(round(v)) for v in bbox]
+    # 이미지 경계 밖 좌표로 인한 빈 슬라이스 방지를 위해 클리핑
     x1, x2 = max(0, min(w - 1, x1)), max(1, min(w, x2))
     y1, y2 = max(0, min(h - 1, y1)), max(1, min(h, y2))
     crop = frame_bgr[y1:y2, x1:x2]
     if crop.size == 0:
         return np.zeros(16, dtype=np.float32)
     hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    # 색상(Hue, 범위 [0, 180)) 16-bin 히스토그램을 L2 정규화해 코사인 유사도 비교에 사용
     hist = cv2.calcHist([hsv], [0], None, [16], [0, 180]).flatten().astype(np.float32)
     norm = float(np.linalg.norm(hist))
     return hist / norm if norm > 1e-6 else hist
@@ -132,7 +136,8 @@ def run_botsort_reid() -> tuple[Path, Path]:
                 w_box, h_box = max(0.0, x2 - x1), max(0.0, y2 - y1)
                 # MOTChallenge format: frame,id,bb_left,bb_top,bb_width,bb_height,conf,x,y,z
                 mot_lines.append(
-                    f"{f_idx + 1},{tid},{x1:.2f},{y1:.2f},{w_box:.2f},{h_box:.2f},{score:.3f},-1,-1,-1"
+                    f"{f_idx + 1},{tid},{x1:.2f},{y1:.2f},"
+                    f"{w_box:.2f},{h_box:.2f},{score:.3f},-1,-1,-1"
                 )
             f_idx += 1
     finally:

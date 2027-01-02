@@ -128,6 +128,7 @@ def run_multi_stream() -> Path:
 
     t_start = time.perf_counter()
     results: list[dict[str, Any]] = []
+    # 카메라별 독립 트래커 상태를 가지므로 max_workers=2 스레드 풀로 안전하게 병렬 실행
     with ThreadPoolExecutor(max_workers=2) as pool:
         futures = {
             pool.submit(_process_camera_stream, cam_id, vpath, det_by_idx, polygon): cam_id
@@ -138,6 +139,7 @@ def run_multi_stream() -> Path:
     results.sort(key=lambda r: r["camera_id"])
     wall_ms = (time.perf_counter() - t_start) * 1000.0
 
+    # 모든 카메라의 이벤트를 프레임 -> 카메라 -> 트랙 ID 순으로 정렬해 통합 로그 생성
     unified_events = [ev for r in results for ev in r["events"]]
     unified_events.sort(key=lambda e: (e["frame_idx"], e["camera_id"], e["track_id"]))
 

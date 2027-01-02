@@ -27,7 +27,9 @@ from shared.metrics_core import nms_numpy
 
 
 # %%
-def _inject_duplicate_jitter(dets: list[dict], rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+def _inject_duplicate_jitter(
+    dets: list[dict], rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
     """NMS 효과를 관찰하기 위해 각 탐지 박스에 약간의 중복 후보 박스를 생성합니다."""
     boxes: list[list[float]] = []
     scores: list[float] = []
@@ -36,6 +38,7 @@ def _inject_duplicate_jitter(dets: list[dict], rng: np.random.Generator) -> tupl
         sc = float(d["score"])
         boxes.append([bx1, by1, bx2, by2])
         scores.append(sc)
+        # 원본 박스 주변 ±6px 오프셋, 신뢰도 -0.12의 가짜 중복 후보를 주입
         dx, dy = rng.integers(-6, 7, size=2)
         boxes.append([bx1 + dx, by1 + dy, bx2 + dx, by2 + dy])
         scores.append(max(0.05, sc - 0.12))
@@ -50,6 +53,7 @@ def sweep_thresholds() -> Path:
     frames = json.loads((dummy_dir / "frame_detections.json").read_text(encoding="utf-8"))
     out_dir = OUTPUT_DIR / "ch05"
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 2패널 시각화 파일: 좌측(conf×iou 평균 박스 히트맵), 우측(가림 구간 리콜 하락 곡선)
     out_plot = out_dir / "02_conf_iou_sweep.png"
 
     conf_grid = [0.10, 0.25, 0.45, 0.65, 0.85]
@@ -65,12 +69,14 @@ def sweep_thresholds() -> Path:
         for ii, iou in enumerate(iou_grid):
             kept_counts: list[int] = []
             for f_idx, (boxes, scores) in enumerate(prepared):
+                # 1차: Confidence 임계값 필터링
                 mask = scores >= conf
                 if not np.any(mask):
                     kept_counts.append(0)
                     if ii == 1 and 20 <= f_idx <= 25:
                         occ_counts.append(0)
                     continue
+                # 2차: IoU 임계값 기반 NMS 중복 제거 (f=20..25는 저신뢰 가림 구간)
                 keep = nms_numpy(boxes[mask], scores[mask], iou_threshold=iou)
                 kept_counts.append(len(keep))
                 if ii == 1 and 20 <= f_idx <= 25:
@@ -87,7 +93,9 @@ def sweep_thresholds() -> Path:
     ax1.set_title("Mean Boxes per Frame")
     for r in range(len(conf_grid)):
         for c in range(len(iou_grid)):
-            ax1.text(c, r, f"{avg_boxes[r, c]:.2f}", ha="center", va="center", color="white", fontsize=9)
+            ax1.text(
+                c, r, f"{avg_boxes[r, c]:.2f}", ha="center", va="center", color="white", fontsize=9
+            )
     fig.colorbar(im, ax=ax1, shrink=0.85)
 
     ax2.plot(conf_grid, occ_boxes, marker="o", linewidth=2, color="#e0662b")
@@ -103,7 +111,9 @@ def sweep_thresholds() -> Path:
 
     print(f"[ch05/02] 스윕 완료 -> {out_plot}")
     for ci, conf in enumerate(conf_grid):
-        row = ", ".join(f"iou={iou_grid[ii]:.2f}:{avg_boxes[ci, ii]:.2f}" for ii in range(len(iou_grid)))
+        row = ", ".join(
+            f"iou={iou_grid[ii]:.2f}:{avg_boxes[ci, ii]:.2f}" for ii in range(len(iou_grid))
+        )
         print(f"  conf={conf:.2f} | {row} | occ_mean={occ_boxes[ci]:.2f}")
     return out_plot
 

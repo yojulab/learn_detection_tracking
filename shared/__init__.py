@@ -1,5 +1,10 @@
-"""learn_detection_tracking 공통 모듈 패키지."""
+"""learn_detection_tracking 공통 모듈 패키지.
 
+모든 챕터(ch01~ch07)에서 반복 사용하는 설정·시각화·평가지표·트래커 함수를
+한곳에서 재내보내기(re-export)하여 import 경로를 단순화합니다.
+"""
+
+# 1) 전역 경로 상수, 시드 고정, 디바이스 자동 선택, MLflow URI, 더미 데이터 생성기
 from shared.config import (
     DATA_DIR,
     DUMMY_DIR,
@@ -11,6 +16,7 @@ from shared.config import (
     get_mlflow_sqlite_uri,
     set_seed,
 )
+# 2) OpenCV/Matplotlib 기반 BBox·트랙 ID·궤적·다각형 ROI·카운팅 라인 시각화 헬퍼
 from shared.draw_utils import (
     bgr_to_rgb,
     draw_detection_boxes,
@@ -19,6 +25,7 @@ from shared.draw_utils import (
     draw_tracks_and_trajectories,
     save_comparison_grid,
 )
+# 3) 객체탐지 평가지표(IoU, NMS, PR/AP, mAP@50)와 최소 구현 칼만/SORT/ByteTrack 트래커
 from shared.metrics_core import (
     KalmanBoxTracker2D,
     MinimalByteTrack,

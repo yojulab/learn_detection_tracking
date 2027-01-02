@@ -22,7 +22,9 @@ def check_yolo_dataset(dataset_root: Path) -> dict[str, Any]:
     yaml_path = dataset_root / "data.yaml"
     cfg = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
     names = cfg.get("names", {})
-    valid_classes = set(int(k) for k in names.keys()) if isinstance(names, dict) else set(range(len(names)))
+    valid_classes = (
+        set(int(k) for k in names.keys()) if isinstance(names, dict) else set(range(len(names)))
+    )
 
     missing_labels: list[str] = []
     range_errors: list[str] = []
@@ -37,22 +39,29 @@ def check_yolo_dataset(dataset_root: Path) -> dict[str, Any]:
         imgs = sorted(img_dir.glob("*.jpg")) + sorted(img_dir.glob("*.png"))
         total_images += len(imgs)
         for img_path in imgs:
+            # 이미지 파일명(stem)과 동일한 .txt 라벨 파일이 labels/<split>/ 아래에 있어야 함
             lbl_path = lbl_dir / f"{img_path.stem}.txt"
             if not lbl_path.exists():
                 missing_labels.append(f"{split}/{lbl_path.name}")
                 continue
-            for line_no, raw in enumerate(lbl_path.read_text(encoding="utf-8").splitlines(), start=1):
+            for line_no, raw in enumerate(
+                lbl_path.read_text(encoding="utf-8").splitlines(), start=1
+            ):
                 line = raw.strip()
                 if not line:
                     continue
                 parts = line.split()
+                # YOLO 탐지 라벨 1행 표준 형식: <class_id> <cx> <cy> <w> <h>
                 if len(parts) < 5:
-                    range_errors.append(f"{split}/{lbl_path.name}:{line_no} token_count={len(parts)}")
+                    range_errors.append(
+                        f"{split}/{lbl_path.name}:{line_no} token_count={len(parts)}"
+                    )
                     continue
                 cid = int(parts[0])
                 coords = [float(v) for v in parts[1:5]]
                 if cid not in valid_classes:
                     class_errors.append(f"{split}/{lbl_path.name}:{line_no} invalid_class={cid}")
+                # 정규화된 YOLO xywh 좌표는 반드시 [0.0, 1.0] 범위 안이어야 함
                 if not all(0.0 <= v <= 1.0 for v in coords):
                     range_errors.append(f"{split}/{lbl_path.name}:{line_no} out_of_range={coords}")
                 class_counts[cid] += 1

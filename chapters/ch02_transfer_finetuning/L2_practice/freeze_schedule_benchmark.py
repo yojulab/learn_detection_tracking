@@ -35,8 +35,11 @@ def run_mode(
     device: torch.device,
 ) -> dict[str, Any]:
     """단일 Freeze 전략으로 1 Epoch CPU 학습을 수행하고 속도/손실/파라미터를 반환합니다."""
+    # 세 전략을 공정하게 비교하기 위해 매 실행마다 동일 시드로 모델 가중치 초기화
     set_seed(42)
-    model = load_torchvision_or_timm_backbone("resnet18", pretrained=False, num_classes=4).to(device)
+    model = load_torchvision_or_timm_backbone(
+        "resnet18", pretrained=False, num_classes=4
+    ).to(device)
     for name, p in model.named_parameters():
         p.requires_grad = any(name.startswith(pref) for pref in unfreeze_prefixes)
 
@@ -71,6 +74,7 @@ def main() -> None:
     device = get_device("cpu")
     loader = _make_dataset(n_samples=24, num_classes=4, img_size=64)
 
+    # 동결 범위(Head만 vs 상위 블록 일부 vs 전체)에 따른 학습 비용/손실 트레이드오프 비교
     configs = [
         ("frozen_head_only", ("fc.",)),
         ("partial_layer4_head", ("layer4.", "fc.")),
@@ -86,9 +90,11 @@ def main() -> None:
         rows.append(res)
         print(
             f"{res['mode']:<22} {res['trainable_params']:>12,} "
-            f"{res['trainable_ratio_pct']:>10.2f} {res['epoch_loss']:>8.4f} {res['elapsed_ms_cpu']:>11.2f}"
+            f"{res['trainable_ratio_pct']:>10.2f} {res['epoch_loss']:>8.4f} "
+            f"{res['elapsed_ms_cpu']:>11.2f}"
         )
 
+    # 전략별 학습 가능 비율·손실·CPU 소요시간 JSON 리포트 저장
     out_path = OUTPUT_DIR / "ch02_freeze_schedule_benchmark.json"
     out_path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
     print(f"\n[Ch02-L2] 벤치마크 저장 완료: {out_path}")
